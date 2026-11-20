@@ -24,6 +24,7 @@ brew "kanata"            # Keyboard remapping (needs system permissions)
 brew "tmux"              # Terminal multiplexer
 brew "mole"              # Deep clean and optimize Mac
 brew "ognistik/formulae/macrowhisper" # Keyboard macro triggered transcription
+brew "switchaudio-osx"   # SwitchAudioSource — Stream Deck meeting keys set mic to RØDE
 
 # Note: zsh-autosuggestions and zsh-syntax-highlighting
 # are now managed by Zinit plugin manager
@@ -58,7 +59,6 @@ cask "altserver"          # AltStore server for iOS sideloading
 cask "daisydisk"          # Disk space analyzer
 cask "the-unarchiver"     # Archive extraction
 cask "appcleaner"         # App uninstaller
-cask "adguard"            # Ad blocker
 cask "tailscale-app"      # Tailnet VPN (login server: https://hs.tavind.com)
 cask "jump-desktop-connect" # Remote desktop host (lets you log in remotely after a restart)
 cask "setapp"             # App subscription service
