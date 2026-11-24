@@ -65,7 +65,7 @@ Since the first version of this doc, Shaunak has adopted almost everything on th
 | Tool | Purpose |
 |------|---------|
 | **MacroWhisper** | Voice-to-text macros; config tracked in `dot_config/macrowhisper/` |
-| **BetterTouchTool** | Advanced trackpad/keyboard automation |
+| **BetterTouchTool** | Advanced trackpad/keyboard automation; EdgeBar edge-gesture preset tracked in `dot_config/bettertouchtool/` and auto-imported |
 | **BetterDisplay** | Monitor management |
 | **LinearMouse** | Mouse precision control |
 | **Elgato Stream Deck** | Macro pad hardware |

@@ -89,7 +89,7 @@ After installation:
 
 App-specific:
 - **Stream Deck**: Import profiles from backup
-- **BetterTouchTool**: Import presets after installation
+- **BetterTouchTool**: the EdgeBar trackpad-edge preset (`dot_config/bettertouchtool/EdgeBar.bttpreset`) is imported automatically by `chezmoi apply`; grant BTT Accessibility permission on first launch
 - **Raycast**: Sign in and sync settings
 - **1Password**: Sign in to enable integrations
 

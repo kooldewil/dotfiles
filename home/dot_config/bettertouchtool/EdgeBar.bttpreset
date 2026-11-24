@@ -1,0 +1,238 @@
+{
+  "BTTPresetName": "EdgeBar",
+  "BTTPresetColor": "206.040000, 121.426240, 90.657600, 255.000000",
+  "BTTPresetUUID": "ED6EBA12-0000-4000-8000-000000000001",
+  "BTTPresetContent": [
+    {
+      "BTTAppBundleIdentifier": "BT.G",
+      "BTTAppName": "Global",
+      "BTTAppAutoInvertIcon": 1,
+      "BTTTriggers": [
+        {
+          "BTTTriggerType": 248,
+          "BTTTriggerTypeDescriptionReadOnly": "1 Finger Slide Along Right Edge (Continuous)",
+          "BTTTriggerTypeDescription": "EdgeBar: Right edge → Volume",
+          "BTTTriggerClass": "BTTTriggerTypeTouchpadAll",
+          "BTTUUID": "ED6EBA12-0001-4000-8000-000000000248",
+          "BTTOrder": 0,
+          "BTTActionCategoryDragDownContinuous": [
+            {
+              "BTTTriggerParentUUID": "ED6EBA12-0001-4000-8000-000000000248",
+              "BTTIsPureAction": true,
+              "BTTUUID": "29E9D4F8-0DC1-4841-8A22-99CED51D3E77",
+              "BTTPredefinedActionType": 707,
+              "BTTPredefinedActionName": "Only Continue After Accumulating Movement  or  Value",
+              "BTTAdditionalActionData": {
+                "BTTAccumulatedValueMode": 0,
+                "BTTAccumulatedValueResetOnDirectionChange": true,
+                "BTTAccumulatedValueThreshold": 5
+              },
+              "BTTOrder": 0
+            },
+            {
+              "BTTTriggerParentUUID": "ED6EBA12-0001-4000-8000-000000000248",
+              "BTTIsPureAction": true,
+              "BTTUUID": "98FDCEBC-3B30-4346-8B9C-613811A2E6BD",
+              "BTTPredefinedActionType": 199,
+              "BTTPredefinedActionName": "Volume Down (Small Step)",
+              "BTTOrder": 1
+            },
+            {
+              "BTTTriggerParentUUID": "ED6EBA12-0001-4000-8000-000000000248",
+              "BTTIsPureAction": true,
+              "BTTUUID": "C8C49C58-1710-449E-ACC3-2288BF4DC9E2",
+              "BTTPredefinedActionType": 255,
+              "BTTPredefinedActionName": "Perform Haptic Feedback on Trackpad",
+              "BTTHapticFeedbackAction": 1,
+              "BTTOrder": 2
+            }
+          ],
+          "BTTActionCategoryDragUpContinuous": [
+            {
+              "BTTTriggerParentUUID": "ED6EBA12-0001-4000-8000-000000000248",
+              "BTTIsPureAction": true,
+              "BTTUUID": "FCF76305-81E7-452E-9774-6078D4416592",
+              "BTTPredefinedActionType": 707,
+              "BTTPredefinedActionName": "Only Continue After Accumulating Movement  or  Value",
+              "BTTAdditionalActionData": {
+                "BTTAccumulatedValueMode": 0,
+                "BTTAccumulatedValueResetOnDirectionChange": true,
+                "BTTAccumulatedValueThreshold": 5
+              },
+              "BTTOrder": 0
+            },
+            {
+              "BTTTriggerParentUUID": "ED6EBA12-0001-4000-8000-000000000248",
+              "BTTIsPureAction": true,
+              "BTTUUID": "0311309B-89E7-4B0C-A45C-CD00913BBC66",
+              "BTTPredefinedActionType": 198,
+              "BTTPredefinedActionName": "Volume Up (Small Step)",
+              "BTTOrder": 1
+            },
+            {
+              "BTTTriggerParentUUID": "ED6EBA12-0001-4000-8000-000000000248",
+              "BTTIsPureAction": true,
+              "BTTUUID": "DF706471-3ABE-4C3F-8F54-11A3F0B9228E",
+              "BTTPredefinedActionType": 255,
+              "BTTPredefinedActionName": "Perform Haptic Feedback on Trackpad",
+              "BTTHapticFeedbackAction": 1,
+              "BTTOrder": 2
+            }
+          ],
+          "BTTGestureNotes": "EdgeBar: Right edge → Volume"
+        },
+        {
+          "BTTTriggerType": 247,
+          "BTTTriggerTypeDescriptionReadOnly": "1 Finger Slide Along Left Edge (Continuous)",
+          "BTTTriggerTypeDescription": "EdgeBar: Left edge → Spaces",
+          "BTTTriggerClass": "BTTTriggerTypeTouchpadAll",
+          "BTTUUID": "ED6EBA12-0001-4000-8000-000000000247",
+          "BTTOrder": 1,
+          "BTTActionsToExecute": [
+            {
+              "BTTTriggerParentUUID": "ED6EBA12-0001-4000-8000-000000000247",
+              "BTTIsPureAction": true,
+              "BTTUUID": "0A8F32CC-9613-46F4-A39F-018B62CF7641",
+              "BTTPredefinedActionType": 154,
+              "BTTPredefinedActionName": "Save Current Mouse Position",
+              "BTTOrder": 3
+            }
+          ],
+          "BTTActionCategoryDragUpContinuous": [
+            {
+              "BTTTriggerParentUUID": "ED6EBA12-0001-4000-8000-000000000247",
+              "BTTIsPureAction": true,
+              "BTTUUID": "18AE7A47-B389-4596-89C9-8EE225A53A10",
+              "BTTPredefinedActionType": 707,
+              "BTTPredefinedActionName": "Only Continue After Accumulating Movement  or  Value",
+              "BTTAdditionalActionData": {
+                "BTTAccumulatedValueMode": 0,
+                "BTTAccumulatedValueResetOnDirectionChange": true,
+                "BTTAccumulatedValueThreshold": 18
+              },
+              "BTTOrder": 0
+            },
+            {
+              "BTTTriggerParentUUID": "ED6EBA12-0001-4000-8000-000000000247",
+              "BTTIsPureAction": true,
+              "BTTUUID": "D5E361DD-97E5-4E3E-9E97-13DF9E677EED",
+              "BTTPredefinedActionType": 114,
+              "BTTPredefinedActionName": "Move Right a Space",
+              "BTTOrder": 1
+            },
+            {
+              "BTTTriggerParentUUID": "ED6EBA12-0001-4000-8000-000000000247",
+              "BTTIsPureAction": true,
+              "BTTUUID": "9F47F324-7A5C-4D40-9F0C-DE160EE38B64",
+              "BTTPredefinedActionType": 255,
+              "BTTPredefinedActionName": "Perform Haptic Feedback on Trackpad",
+              "BTTHapticFeedbackAction": 1,
+              "BTTOrder": 2
+            }
+          ],
+          "BTTActionCategoryValueChangeEnd": [
+            {
+              "BTTTriggerParentUUID": "ED6EBA12-0001-4000-8000-000000000247",
+              "BTTIsPureAction": true,
+              "BTTUUID": "85327BDF-C8B4-451E-99AA-837D10117433",
+              "BTTPredefinedActionType": 155,
+              "BTTPredefinedActionName": "Restore Saved Mouse Position",
+              "BTTOrder": 4
+            }
+          ],
+          "BTTActionCategoryDragDownContinuous": [
+            {
+              "BTTTriggerParentUUID": "ED6EBA12-0001-4000-8000-000000000247",
+              "BTTIsPureAction": true,
+              "BTTUUID": "6107E3ED-54E7-44E2-AD4E-4CFC39DC2CB3",
+              "BTTPredefinedActionType": 707,
+              "BTTPredefinedActionName": "Only Continue After Accumulating Movement  or  Value",
+              "BTTAdditionalActionData": {
+                "BTTAccumulatedValueMode": 0,
+                "BTTAccumulatedValueResetOnDirectionChange": true,
+                "BTTAccumulatedValueThreshold": 18
+              },
+              "BTTOrder": 0
+            },
+            {
+              "BTTTriggerParentUUID": "ED6EBA12-0001-4000-8000-000000000247",
+              "BTTIsPureAction": true,
+              "BTTUUID": "380FE780-9D54-4F7B-8AE0-9D8D57655B64",
+              "BTTPredefinedActionType": 113,
+              "BTTPredefinedActionName": "Move Left a Space",
+              "BTTOrder": 1
+            },
+            {
+              "BTTTriggerParentUUID": "ED6EBA12-0001-4000-8000-000000000247",
+              "BTTIsPureAction": true,
+              "BTTUUID": "D98A84A3-6A26-44A4-A3C2-7341E6929835",
+              "BTTPredefinedActionType": 255,
+              "BTTPredefinedActionName": "Perform Haptic Feedback on Trackpad",
+              "BTTHapticFeedbackAction": 1,
+              "BTTOrder": 2
+            }
+          ],
+          "BTTGestureNotes": "EdgeBar: Left edge → Spaces"
+        },
+        {
+          "BTTTriggerType": 234,
+          "BTTTriggerTypeDescriptionReadOnly": "1 Finger Swipe Left on Bottom Edge",
+          "BTTTriggerTypeDescription": "EdgeBar: Bottom swipe left → Previous track",
+          "BTTTriggerClass": "BTTTriggerTypeTouchpadAll",
+          "BTTUUID": "ED6EBA12-0001-4000-8000-000000000234",
+          "BTTOrder": 2,
+          "BTTActionsToExecute": [
+            {
+              "BTTTriggerParentUUID": "ED6EBA12-0001-4000-8000-000000000234",
+              "BTTIsPureAction": true,
+              "BTTUUID": "A513AFF1-214D-4789-90E5-640AADD35239",
+              "BTTPredefinedActionType": 26,
+              "BTTPredefinedActionName": "Previous",
+              "BTTOrder": 0
+            }
+          ],
+          "BTTGestureNotes": "EdgeBar: Bottom swipe left → Previous track"
+        },
+        {
+          "BTTTriggerType": 235,
+          "BTTTriggerTypeDescriptionReadOnly": "1 Finger Swipe Right on Bottom Edge",
+          "BTTTriggerTypeDescription": "EdgeBar: Bottom swipe right → Next track",
+          "BTTTriggerClass": "BTTTriggerTypeTouchpadAll",
+          "BTTUUID": "ED6EBA12-0001-4000-8000-000000000235",
+          "BTTOrder": 3,
+          "BTTActionsToExecute": [
+            {
+              "BTTTriggerParentUUID": "ED6EBA12-0001-4000-8000-000000000235",
+              "BTTIsPureAction": true,
+              "BTTUUID": "CC0D506E-038E-4C52-8D82-3AA8D48CDEBF",
+              "BTTPredefinedActionType": 27,
+              "BTTPredefinedActionName": "Next",
+              "BTTOrder": 0
+            }
+          ],
+          "BTTGestureNotes": "EdgeBar: Bottom swipe right → Next track"
+        },
+        {
+          "BTTTriggerType": 183,
+          "BTTTriggerTypeDescriptionReadOnly": "Corner Click Top Right",
+          "BTTTriggerTypeDescription": "EdgeBar: Top-right corner click → Mute",
+          "BTTTriggerClass": "BTTTriggerTypeTouchpadAll",
+          "BTTUUID": "ED6EBA12-0001-4000-8000-000000000183",
+          "BTTOrder": 4,
+          "BTTActionsToExecute": [
+            {
+              "BTTTriggerParentUUID": "ED6EBA12-0001-4000-8000-000000000183",
+              "BTTIsPureAction": true,
+              "BTTUUID": "11724F02-E549-47FF-B3F9-057D762258AA",
+              "BTTPredefinedActionType": 22,
+              "BTTPredefinedActionName": "Mute",
+              "BTTOrder": 0
+            }
+          ],
+          "BTTGestureNotes": "EdgeBar: Top-right corner click → Mute"
+        }
+      ]
+    }
+  ],
+  "BTTPresetSnapAreas": []
+}

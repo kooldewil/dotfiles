@@ -1,0 +1,55 @@
+{{- /* Import / resync the EdgeBar BetterTouchTool preset (trackpad edge gestures:
+     right edge volume, left edge Spaces, bottom edge tracks, top-right click mute)
+     whenever the preset file changes. Runs on every Mac (Magic Trackpad or built-in). */ -}}
+{{- if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+# hash: {{ include "dot_config/bettertouchtool/EdgeBar.bttpreset" | sha256sum }}
+set -euo pipefail
+
+PRESET="$HOME/.config/bettertouchtool/EdgeBar.bttpreset"
+APP="/Applications/BetterTouchTool.app"
+
+if [ ! -d "$APP" ]; then
+    echo "BetterTouchTool not installed; skipping EdgeBar preset (re-run 'chezmoi apply' after 'brew bundle')."
+    exit 0
+fi
+
+if ! pgrep -xq BetterTouchTool; then
+    open -g -a BetterTouchTool
+    for _ in $(seq 1 30); do
+        osascript -e 'tell application "BetterTouchTool" to get_preset_details "EdgeBar"' >/dev/null 2>&1 && break
+        sleep 1
+    done
+fi
+
+# BTT can't delete or replace a preset by script, and import_preset always adds a
+# new preset (a same-named import duplicates it). So: import only when no EdgeBar
+# preset exists; otherwise update each trigger in place by its fixed BTTUUID
+# (update_trigger replaces the action categories present in the file).
+osascript -l JavaScript - "$PRESET" <<'JS'
+function run(argv) {
+  const path = argv[0];
+  const btt = Application("BetterTouchTool");
+  let existing = [];
+  try { existing = JSON.parse(btt.get_preset_details("EdgeBar") || "[]"); } catch (e) {}
+
+  if (existing.length === 0) {
+    btt.import_preset(path);
+    return "Imported EdgeBar BetterTouchTool preset.";
+  }
+
+  const text = $.NSString.stringWithContentsOfFileEncodingError(path, $.NSUTF8StringEncoding, null).js;
+  const preset = JSON.parse(text);
+  const out = [];
+  preset.BTTPresetContent.forEach(app => (app.BTTTriggers || []).forEach(t => {
+    const res = btt.update_trigger(t.BTTUUID, { json: JSON.stringify(t) }) || "";
+    if (res.indexOf("newTrigger") !== -1) {
+      out.push("WARNING: " + t.BTTUUID + " was new and landed in the master preset; move it to EdgeBar in BTT.");
+    }
+  }));
+  if (existing.length > 1) out.push("WARNING: " + existing.length + " presets named EdgeBar; delete the extras in BTT.");
+  out.push("Updated EdgeBar BetterTouchTool preset in place.");
+  return out.join("\n");
+}
+JS
+{{ end -}}
