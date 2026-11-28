@@ -93,7 +93,7 @@ cask "homebrew/cask/onedrive"
 cask "chatgpt"
 cask "claude"
 cask "ollama-app"
-cask "t3-code"            # GUI for coding agents (Claude Code, Codex)
+cask "t3-code@nightly"    # GUI for coding agents (Claude Code, Codex); nightly channel, self-updates
 
 # Media
 cask "vlc"
