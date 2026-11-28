@@ -13,7 +13,7 @@ enter_accept = true   # Enter executes; Tab puts command in shell for editing
 ctrl_n_shortcuts = false
 
 ## Search
-search_mode = "fuzzy"
+search_mode = "daemon-fuzzy"   # daemon keeps an in-memory index
 filter_mode = "global"
 
 ## Up-arrow shows commands from current directory (workspace-aware)
@@ -36,5 +36,26 @@ common_subcommands = [
   "mise", "npm", "pnpm", "tmux",
 ]
 
-[sync]
-records = true
+## [sync] records = true removed 2026-11-28: atuin 18.25 always uses records
+## and warns about the key.
+
+## Agent support (2026-11-28): daemon + pty-proxy capture command output so
+## agents can read it over `atuin mcp`. Local only, never synced.
+## pty-proxy is experimental: set [pty_proxy] enabled = false if the terminal misbehaves.
+[daemon]
+enabled   = true
+autostart = true
+
+[pty_proxy]
+enabled = true
+
+[output]
+enabled = true
+## Keep these commands in history but never store what they print
+command_filter = [
+  "\\bop (read|item get|inject)\\b",
+  "\\bsecurity find-\\S+-password\\b",
+  "^(env|printenv)\\b",
+  "\\bgh auth (token|status --show-token)\\b",
+  "^atuin key\\b",
+]

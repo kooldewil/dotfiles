@@ -1,0 +1,43 @@
+{{- if ne .chezmoi.os "windows" -}}
+#!/usr/bin/env bash
+# Connect agents to atuin (local only):
+#   - Claude Code: atuin MCP server, user scope (~/.claude.json). Claude's Bash
+#     hooks are declared in .chezmoitemplates/claude-settings.json.
+#   - Codex: atuin MCP server in ~/.codex/config.toml, and Bash hooks via
+#     `atuin setup --only --agent-history --agents codex` (writes ~/.codex/hooks.json plus the trust
+#     hashes Codex requires, which depend on that file, so they can't be templated).
+# Registers only what's missing. Re-run trigger: edit this file.
+
+set -euo pipefail
+
+atuin="$HOME/.local/share/mise/shims/atuin"
+if [ ! -x "$atuin" ]; then
+    echo "[atuin-agents] atuin shim not found; skipping"
+    exit 0
+fi
+
+# Claude Code MCP
+if command -v claude >/dev/null 2>&1; then
+    if claude mcp get atuin >/dev/null 2>&1; then
+        echo "[atuin-agents] Claude Code MCP already registered"
+    elif claude mcp add -s user atuin -- "$atuin" mcp >/dev/null; then
+        echo "[atuin-agents] Claude Code MCP registered"
+    else
+        echo "[atuin-agents] Claude Code MCP registration failed (continuing)" >&2
+    fi
+fi
+
+# Codex MCP + hooks
+if [ -d "$HOME/.codex" ]; then
+    cfg="$HOME/.codex/config.toml"
+    touch "$cfg"
+    if grep -q '^\[mcp_servers\.atuin\]' "$cfg"; then
+        echo "[atuin-agents] Codex MCP already registered"
+    else
+        printf '\n[mcp_servers.atuin]\ncommand = "%s"\nargs = ["mcp"]\n' "$atuin" >> "$cfg"
+        echo "[atuin-agents] Codex MCP registered"
+    fi
+    ATUIN_SESSION="${ATUIN_SESSION:-chezmoi}" "$atuin" setup --only --no-import --agent-history --agents codex \
+        || echo "[atuin-agents] Codex hook install failed (continuing)" >&2
+fi
+{{ end -}}

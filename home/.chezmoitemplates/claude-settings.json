@@ -90,6 +90,15 @@
   "hooks": {
     "PreToolUse": [
       {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'a=\"$HOME/.local/share/mise/shims/atuin\"; [ -x \"$a\" ] || exit 0; exec \"$a\" hook claude-code'"
+          }
+        ]
+      },
+      {
         "matcher": "Read|Edit|Write",
         "hooks": [
           {
@@ -125,6 +134,15 @@
     ],
     "PostToolUse": [
       {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'a=\"$HOME/.local/share/mise/shims/atuin\"; [ -x \"$a\" ] || exit 0; exec \"$a\" hook claude-code'"
+          }
+        ]
+      },
+      {
         "matcher": "Edit|Write",
         "hooks": [
           {
@@ -145,6 +163,17 @@
           {
             "type": "command",
             "command": "bash -c '\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}\"/hooks/git-commit-check.sh post'"
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'a=\"$HOME/.local/share/mise/shims/atuin\"; [ -x \"$a\" ] || exit 0; exec \"$a\" hook claude-code'"
           }
         ]
       }
