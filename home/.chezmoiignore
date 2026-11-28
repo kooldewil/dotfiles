@@ -43,6 +43,7 @@ README.md
 .config/macrowhisper
 .hammerspoon
 Library
+.t3/service.env
 {{ end }}
 
 {{ if and (eq .chezmoi.os "darwin") (not (get . "is_macbook")) }}
@@ -57,9 +58,9 @@ Library
 Library/LaunchAgents/com.shaunakt.workday-caffeinate.plist
 # Lesson server for ~/Learn runs on the always-on Mac Mini only
 Library/LaunchAgents/com.shaunakt.learn-server.plist
-# T3 Code tailnet server runs on the Mac Mini only; MacBooks pair with it
-Library/LaunchAgents/com.shaunakt.t3-serve.plist
-.local/bin/t3-serve-tailnet
+# T3 Code background service (`t3 service`, ~/.t3) runs on the Mac Mini only;
+# MacBooks pair with it over the tailnet
+.t3/service.env
 {{ end }}
 
 {{ if eq .chezmoi.os "windows" }}
