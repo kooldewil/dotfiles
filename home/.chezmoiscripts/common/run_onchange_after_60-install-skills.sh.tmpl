@@ -23,7 +23,8 @@ fi
 
 {{- range .skill_repos }}
 echo "[skills] {{ .repo }}: {{ .skills | join ", " }}"
-npx -y skills add {{ .repo }} -g -y --skill {{ .skills | join " " }}
+npx -y skills add {{ .repo }} -g -y --skill {{ .skills | join " " }} \
+    || echo "[skills] {{ .repo }} install failed (continuing)" >&2
 {{- end }}
 
 # Sweep up empty skill directories left behind during repo discovery.

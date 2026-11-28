@@ -3,3 +3,6 @@
 .claude/hooks/block-dangerous-commands.sh
 .claude/hooks/end-of-turn.sh
 .claude/hooks/block-secrets.py
+# 2026-11-28: stale npx copy of mattpocock handoff (no longer in skills.yaml);
+# the Home Repo's handoff is linked in its place by run_after_62.
+.agents/skills/handoff

@@ -7,10 +7,9 @@
 #
 # Format: <marketplace-short-name> = "<github-owner/repo>"
 
+# 2026-11-28: retired caveman, claude-brain-sync, qmd (no plugins installed);
+# dropped from settings.json by retired_marketplaces in modify_settings.json.tmpl.
 [marketplaces]
-caveman                   = "JuliusBrussee/caveman"
-"claude-brain-sync"       = "toroleapinc/claude-brain"
 "claude-plugins-official" = "anthropics/claude-plugins-official"
 "karpathy-skills"         = "forrestchang/andrej-karpathy-skills"
 "obsidian-skills"         = "kepano/obsidian-skills"
-qmd                       = "tobi/qmd"

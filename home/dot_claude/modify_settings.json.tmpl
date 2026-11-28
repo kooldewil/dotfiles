@@ -44,10 +44,15 @@ retired_allow='[
 # 2026-10-21: vendored hooks replaced by dcg and git-commit-check.sh.
 retired_hooks='["hooks/block-dangerous-commands.sh", "hooks/end-of-turn.sh", "hooks/block-secrets.py"]'
 
+# Marketplaces dropped from .chezmoidata/claude.toml: the merge never drops keys,
+# so remove them from extraKnownMarketplaces here.
+# 2026-11-28: no plugins installed from them.
+retired_marketplaces='["caveman", "claude-brain-sync", "qmd"]'
+
 case "$existing" in *[![:space:]]*) ;; *) existing='{}' ;; esac
 
 # $(...) drops jq's trailing newline, matching how Claude Code writes the file
-merged=$(printf '%s' "$existing" | jq --argjson m "$managed" --argjson retired "$retired_allow" --argjson retired_hooks "$retired_hooks" '
+merged=$(printf '%s' "$existing" | jq --argjson m "$managed" --argjson retired "$retired_allow" --argjson retired_hooks "$retired_hooks" --argjson retired_mkts "$retired_marketplaces" '
   # a = managed, b = live
   def dm(a; b):
     if (a|type) == "object" and (b|type) == "object" then
@@ -69,6 +74,7 @@ merged=$(printf '%s' "$existing" | jq --argjson m "$managed" --argjson retired "
   | dm($m; $live)
   | .enabledPlugins = (($m.enabledPlugins // {}) + ($live.enabledPlugins // {}))
   | .permissions.allow -= $retired
+  | .extraKnownMarketplaces = ((.extraKnownMarketplaces // {}) | with_entries(select(.key as $k | $retired_mkts | index($k) | not)))
   | .hooks = ((.hooks // {}) | with_entries(.value |= (
       map(.hooks |= map(select((.command // "") as $c | $retired_hooks | any(. as $r | $c | contains($r)) | not)))
       | map(select((.hooks | length) > 0))))

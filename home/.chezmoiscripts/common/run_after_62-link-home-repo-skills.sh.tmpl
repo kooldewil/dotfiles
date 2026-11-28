@@ -36,6 +36,10 @@ for dest in "$HOME/.claude/skills" "$HOME/.agents/skills"; do
         if [ -L "$link" ] && [ "$(readlink "$link")" = "$src/$name" ]; then
             continue
         fi
+        if [ -d "$link" ] && [ ! -L "$link" ]; then
+            echo "[home-repo] WARNING: $link is a real folder, so the Home Repo's $name is NOT linked there. Retire it via .chezmoiremove or move it aside." >&2
+            continue
+        fi
         if [ -e "$link" ] || [ -L "$link" ]; then
             echo "[home-repo] $link already exists, not linked"
             continue
