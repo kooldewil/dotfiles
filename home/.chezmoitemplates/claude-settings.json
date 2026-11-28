@@ -94,7 +94,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash -c 'a=\"$HOME/.local/share/mise/shims/atuin\"; [ -x \"$a\" ] || exit 0; exec \"$a\" hook claude-code'"
+            "command": "bash -c 'for a in \"$HOME\"/.local/share/mise/installs/atuin/latest/atuin-*/atuin; do [ -x \"$a\" ] && exec \"$a\" hook claude-code; done; exit 0'"
           }
         ]
       },
@@ -138,7 +138,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash -c 'a=\"$HOME/.local/share/mise/shims/atuin\"; [ -x \"$a\" ] || exit 0; exec \"$a\" hook claude-code'"
+            "command": "bash -c 'for a in \"$HOME\"/.local/share/mise/installs/atuin/latest/atuin-*/atuin; do [ -x \"$a\" ] && exec \"$a\" hook claude-code; done; exit 0'"
           }
         ]
       },
@@ -173,7 +173,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash -c 'a=\"$HOME/.local/share/mise/shims/atuin\"; [ -x \"$a\" ] || exit 0; exec \"$a\" hook claude-code'"
+            "command": "bash -c 'for a in \"$HOME\"/.local/share/mise/installs/atuin/latest/atuin-*/atuin; do [ -x \"$a\" ] && exec \"$a\" hook claude-code; done; exit 0'"
           }
         ]
       }

@@ -10,9 +10,15 @@
 
 set -euo pipefail
 
-atuin="$HOME/.local/share/mise/shims/atuin"
-if [ ! -x "$atuin" ]; then
-    echo "[atuin-agents] atuin shim not found; skipping"
+# The installed binary, not the mise shim: a shim picks its tool version from the
+# working directory's mise config, and agents start these from any project.
+# installs/atuin/latest follows mise upgrades.
+atuin=""
+for candidate in "$HOME"/.local/share/mise/installs/atuin/latest/atuin-*/atuin; do
+    [ -x "$candidate" ] && { atuin="$candidate"; break; }
+done
+if [ -z "$atuin" ]; then
+    echo "[atuin-agents] atuin not installed via mise; skipping"
     exit 0
 fi
 
