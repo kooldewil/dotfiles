@@ -40,3 +40,6 @@ skill_repos:
   - repo: microsoftdocs/agent-skills
     skills:
       - azure-repos
+  - repo: cursor/plugins
+    skills:
+      - unslop
