@@ -13,3 +13,4 @@
 "claude-plugins-official" = "anthropics/claude-plugins-official"
 "karpathy-skills"         = "forrestchang/andrej-karpathy-skills"
 "obsidian-skills"         = "kepano/obsidian-skills"
+superwhisper              = "superultrainc/superwhisper-claude-code"
