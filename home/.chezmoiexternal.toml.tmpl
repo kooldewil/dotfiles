@@ -1,6 +1,17 @@
 # External Dependencies
 # Managed by chezmoi - automatically downloaded/updated
 
+{{ if not .ephemeral -}}
+# Home Repo — shared agent skills, global AGENTS.md and docs (private, SSH).
+# --ff-only so a diverged local copy fails loudly instead of merging.
+["HomeRepo"]
+  type = "git-repo"
+  url = "git@github.com:kooldewil/home-repo.git"
+  refreshPeriod = "168h"
+  [HomeRepo.pull]
+    args = ["--ff-only"]
+{{ end -}}
+
 {{ if eq .chezmoi.os "darwin" -}}
 # TPM — tmux plugin manager
 [".config/tmux/plugins/tpm"]

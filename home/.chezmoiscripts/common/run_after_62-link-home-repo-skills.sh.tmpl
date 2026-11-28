@@ -1,0 +1,47 @@
+{{- if ne .chezmoi.os "windows" -}}
+#!/usr/bin/env bash
+# Link each skill in ~/HomeRepo/skills into ~/.claude/skills (Claude Code)
+# and ~/.agents/skills (Codex). run_after, not run_onchange: a Home Repo pull
+# can add or remove skills without changing this source file.
+# Names already taken (e.g. npx-installed skills) are left alone.
+
+set -euo pipefail
+
+src="$HOME/HomeRepo/skills"
+if [ ! -d "$src" ]; then
+    echo "[home-repo] $src missing; skipping skill links"
+    exit 0
+fi
+
+for dest in "$HOME/.claude/skills" "$HOME/.agents/skills"; do
+    mkdir -p "$dest"
+
+    # Drop links into the Home Repo whose skill was deleted there
+    for link in "$dest"/*; do
+        [ -L "$link" ] || continue
+        case "$(readlink "$link")" in
+            "$src"/*)
+                if [ ! -e "$link" ]; then
+                    rm "$link"
+                    echo "[home-repo] unlinked $(basename "$link") from $dest"
+                fi
+                ;;
+        esac
+    done
+
+    for skill in "$src"/*/; do
+        name="$(basename "$skill")"
+        [ -f "$src/$name/SKILL.md" ] || continue
+        link="$dest/$name"
+        if [ -L "$link" ] && [ "$(readlink "$link")" = "$src/$name" ]; then
+            continue
+        fi
+        if [ -e "$link" ] || [ -L "$link" ]; then
+            echo "[home-repo] $link already exists, not linked"
+            continue
+        fi
+        ln -s "$src/$name" "$link"
+        echo "[home-repo] linked $name into $dest"
+    done
+done
+{{ end -}}
