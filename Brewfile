@@ -31,7 +31,6 @@ brew "switchaudio-osx"   # SwitchAudioSource — Stream Deck meeting keys set mi
 
 # Terminal & Window Management
 cask "ghostty"                # GPU-accelerated terminal emulator
-cask "aerospace"              # Tiling window manager (i3-inspired)
 brew "FelixKratz/formulae/borders" # Window border highlights (used by aerospace)
 cask "hammerspoon"            # Lua automation (cursor-jump hotkey)
 
@@ -45,17 +44,13 @@ cask "elgato-stream-deck" # Stream Deck software
 cask "betterdisplay"      # Display management
 cask "1password"          # Password manager
 cask "1password-cli"      # 1Password CLI
-cask "alt-tab"            # Window switcher
 cask "rectangle-pro"      # Window management
 cask "linearmouse"        # Mouse customization
-cask "keyclu"             # Keyboard shortcut viewer
 cask "homerow"            # Keyboard shortcuts for every button on screen
 cask "airbuddy"           # AirPods companion
-cask "lunar"              # Display brightness control
 cask "rcmd"               # Right-Command app switcher
 
 # Utilities
-cask "altserver"          # AltStore server for iOS sideloading
 cask "daisydisk"          # Disk space analyzer
 cask "the-unarchiver"     # Archive extraction
 cask "appcleaner"         # App uninstaller
@@ -74,14 +69,10 @@ cask "evernote"           # Note-taking
 cask "feedflow"           # RSS reader (syncs with FreshRSS on the homeserver)
 
 # Browsers
-cask "arc"                # Arc browser
 cask "google-chrome"      # Chrome
-cask "firefox@esr"        # Firefox ESR
-cask "zen"                # Zen browser
 
 # Communication
 cask "discord"
-cask "slack"
 cask "telegram"
 cask "whatsapp"
 
@@ -92,25 +83,20 @@ cask "homebrew/cask/onedrive"
 # AI Tools
 cask "chatgpt"
 cask "claude"
-cask "ollama-app"
 cask "t3-code@nightly"    # GUI for coding agents (Claude Code, Codex); nightly channel, self-updates
 
 # Media
-cask "vlc"
 cask "spotify"
 cask "stremio"
 cask "bloom"              # Music player
-cask "calibre"            # Ebook manager
 
 # Productivity
 cask "xmind"              # Mind mapping
 cask "raindropio"         # Bookmarks manager
 cask "fmail3"             # Gmail client
 cask "todoist-app"        # Task manager
-cask "logitech-g-hub"     # Logitech peripherals
 cask "spacewalker"        # Space companion
 cask "background-music"   # Per-app audio control
-cask "fliqlo"             # Flip clock screensaver
 
 # Mac App Store Apps
 mas "Keka",                    id: 470158793
@@ -118,7 +104,6 @@ mas "World Clock",             id: 956377119
 mas "CotEditor",               id: 1024640650
 mas "Bear",                    id: 1091189122
 mas "CloudMounter",            id: 1130254674
-mas "Power Node",              id: 1195518228
 mas "Dark Reader for Safari",  id: 1438243180
 mas "Evernote Web Clipper",    id: 1481669779
 mas "Hand Mirror",             id: 1502839586
@@ -135,11 +120,6 @@ mas "Kagi for Safari",         id: 1622835804
 mas "Wipr",                    id: 1662217862
 mas "Hyperduck",               id: 6444667067
 mas "FiveNotes",               id: 6466815474
-mas "UltraNotes",              id: 6468902627
 mas "StopTheMadness Pro",      id: 6471380298
 mas "Acidity",                 id: 6472630023
-mas "keymapp",                 id: 6472865291
-mas "LaunchPalette",           id: 6474854386
-mas "Scratchpad",              id: 6504040051
 mas "Raycast Companion",       id: 6738274497
-mas "Spokenly",                id: 6740315592
