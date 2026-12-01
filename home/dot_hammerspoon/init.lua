@@ -1,6 +1,9 @@
 -- Lets the `hs` CLI talk to Hammerspoon (reload, debugging).
 require("hs.ipc")
 
+-- Start at login, so the hotkeys survive a restart.
+hs.autoLaunch(true)
+
 -- Hyper+M or Cmd+middle-click: jump the cursor to the centre of the next
 -- display and focus its frontmost window. Warping avoids crossing the top edge
 -- of a full-screen display, which reveals the menu bar and leaves it stuck there.
