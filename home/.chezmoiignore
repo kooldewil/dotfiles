@@ -38,7 +38,6 @@ README.md
 .config/shell
 .config/shell-loader.sh
 .config/path-management.sh
-.config/leaderkey
 .config/bettertouchtool
 .config/macrowhisper
 .hammerspoon

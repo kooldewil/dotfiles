@@ -6,3 +6,6 @@
 # 2026-11-28: removed stale npx copy .agents/skills/handoff (mattpocock, no longer
 # in skills.yaml). Not kept as an active entry: run_after_62 links the Home Repo's
 # handoff at that path, and an active entry would delete the link on every apply.
+# 2026-12-01: Leader Key no longer used; its config left the source.
+.config/leaderkey
+Library/Application Support/Leader Key
