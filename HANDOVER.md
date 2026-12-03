@@ -34,7 +34,7 @@ Since the first version of this doc, Shaunak has adopted almost everything on th
 
 ### Shaunak's Claude Code setup
 
-- **Plugins (official marketplace):** superpowers, context7, security-guidance, skill-creator, code-review, feature-dev, commit-commands, code-simplifier, hookify, claude-md-management
+- **Plugins (official marketplace):** superpowers, context7 (disabled: its server needs a sign-in), security-guidance, skill-creator, code-review, feature-dev, commit-commands, code-simplifier, hookify, claude-md-management
 - **MCP:** sequential-thinking only
 - **Hooks:** own scripts for jj guardrails, memory sync (`memory-pull.sh` / `memory-push.sh`) and session-start git status; `after-edit.sh`, `block-dangerous-commands.sh`, `block-secrets.py`, `end-of-turn.sh` and `notify.sh` are pulled from TheDecipherist/claude-code-mastery via `.chezmoiexternal.toml.tmpl`
 - **Custom skills:** `dotfiles-compare`, `fix-ebooks`, `handoff`, `homeserver`, `jumpdesktop-teams-diagnose`
