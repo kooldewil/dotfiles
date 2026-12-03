@@ -4,6 +4,7 @@
 #!/bin/bash
 # Setup Kanata with Karabiner VirtualHIDDevice driver on macOS
 # hash: {{ include "dot_config/kanata/kanata.kbd.tmpl" | sha256sum }}
+# included files: {{ include "dot_config/kanata/macos-macbook.kbd" | sha256sum }} {{ include "dot_config/kanata/shared.kbd" | sha256sum }}
 # home: {{ .chezmoi.homeDir }} (re-run if the home directory changes)
 # brew binary: {{ if stat "/opt/homebrew/bin/kanata" }}{{ output "readlink" "-f" "/opt/homebrew/bin/kanata" | trim }}{{ end }} (re-run after brew upgrade)
 #
@@ -30,6 +31,9 @@ KANATA_SRC="/opt/homebrew/bin/kanata"
 KANATA_BIN="/usr/local/bin/kanata"
 KANATA_CFG="{{ .chezmoi.homeDir }}/.config/kanata/kanata.kbd"
 KANATA_LOG="/tmp/kanata.log"
+# Local-only TCP port: Hammerspoon switches to the "off" layer through it
+# while the Dygma Sonsei is connected. Keep in sync with dot_hammerspoon/init.lua.
+KANATA_PORT="127.0.0.1:5829"
 
 DRIVER_DAEMON="/Library/Application Support/org.pqrs/Karabiner-DriverKit-VirtualHIDDevice/Applications/Karabiner-VirtualHIDDevice-Daemon.app/Contents/MacOS/Karabiner-VirtualHIDDevice-Daemon"
 DRIVER_MANAGER="/Applications/.Karabiner-VirtualHIDDevice-Manager.app/Contents/MacOS/Karabiner-VirtualHIDDevice-Manager"
@@ -107,7 +111,8 @@ prompt_permissions() {
 plist_is_current() {
     [[ -f "$KANATA_PLIST" ]] \
         && grep -qF "<string>$KANATA_BIN</string>" "$KANATA_PLIST" \
-        && grep -qF "<string>$KANATA_CFG</string>" "$KANATA_PLIST"
+        && grep -qF "<string>$KANATA_CFG</string>" "$KANATA_PLIST" \
+        && grep -qF "<string>$KANATA_PORT</string>" "$KANATA_PLIST"
 }
 
 # If everything is already set up and running, just reload kanata config
@@ -275,7 +280,7 @@ sleep 3
 create_plist "$KANATA_PLIST" \
     "com.chezmoi.kanata" \
     "$KANATA_BIN" \
-    "--cfg $KANATA_CFG" \
+    "--cfg $KANATA_CFG --port $KANATA_PORT" \
     "true" \
     "$KANATA_LOG"
 

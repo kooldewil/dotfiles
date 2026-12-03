@@ -10,6 +10,10 @@
 ;; - Return (hold) = Navigation layer
 ;; - Tab (hold) = Apps layer
 ;;
+;; Off layer: blocks every key on the built-in keyboard. Hammerspoon switches
+;; to it over kanata's TCP port while the Dygma Sonsei is connected by Bluetooth,
+;; and back to base when it disconnects. The emergency exit still works.
+;;
 ;; Layer switching:
 ;;   Hold Space  → Symbols (!@#$%^&*() on home row)
 ;;   Hold Return → Navigation (arrows, page up/down)
@@ -56,6 +60,18 @@
   @hyp  @hm-a @hm-s @hm-d @hm-f g  h  @hm-j @hm-k @hm-l @hm-; '  @ret-nav
   lsft  z    x    c    v    b    n    m    ,    .    /    rsft up
   fn    lctl lalt lmet         @spc-sym         rmet @meh left down rght
+)
+
+;; ============================================================
+;; Off Layer (set by Hammerspoon while the Sonsei is connected)
+;; ============================================================
+(deflayer off
+  XX    XX   XX   XX   XX   XX   XX   XX   XX   XX   XX   XX   XX
+  XX    XX   XX   XX   XX   XX   XX   XX   XX   XX   XX   XX   XX   XX
+  XX    XX   XX   XX   XX   XX   XX   XX   XX   XX   XX   XX   XX   XX
+  XX    XX   XX   XX   XX   XX   XX   XX   XX   XX   XX   XX   XX
+  XX    XX   XX   XX   XX   XX   XX   XX   XX   XX   XX   XX   XX
+  XX    XX   XX   XX             XX             XX   XX   XX   XX   XX
 )
 
 ;; ============================================================
@@ -163,7 +179,7 @@
 ;; ============================================================
 (defchordsv2
   ;; Both Cmd keys = F18 (matches Voyager)
-  (lmet rmet) f18 $chord-time all-released ()
+  (lmet rmet) f18 $chord-time all-released (off)
 
   ;; ----- Example chords (uncomment and modify as needed) -----
   ;;
