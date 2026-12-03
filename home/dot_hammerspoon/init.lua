@@ -31,14 +31,16 @@ middleClickTap = hs.eventtap.new({ hs.eventtap.event.types.otherMouseDown }, fun
 end)
 middleClickTap:start()
 
--- Built-in keyboard off while the Dygma Sonsei is connected by Bluetooth.
+-- Built-in keyboard off while the Dygma Sonsei is connected.
 -- MacBooks only: kanata owns the built-in keyboard there and has an "off" layer
 -- that blocks every key. Kanata listens on 127.0.0.1:5829 (set in the chezmoi
--- kanata setup script). blueutil is polled because Hammerspoon has no
--- Bluetooth watcher. Disconnecting the Sonsei (other channel, battery, range)
--- turns the built-in keyboard back on.
+-- kanata setup script). The Sonsei is found as a HID device with ioreg, polled
+-- because Hammerspoon has no device watcher for Bluetooth; blueutil can't be
+-- used, since Hammerspoon has no Bluetooth permission and macOS kills it.
+-- grep runs in the shell because ioreg prints ~2 MB, which stalls hs.task.
+-- Disconnecting the Sonsei (other channel, battery, range) turns the built-in
+-- keyboard back on.
 if hs.fs.attributes("/usr/local/bin/kanata") then
-  local BLUEUTIL = "/opt/homebrew/bin/blueutil"
   local sonseiConnected = nil -- unknown until the first check
 
   local function setKanataLayer(layer)
@@ -52,14 +54,11 @@ if hs.fs.attributes("/usr/local/bin/kanata") then
   end
 
   local function checkSonsei()
-    hs.task.new(BLUEUTIL, function(code, out)
-      if code ~= 0 then return end
-      local ok, devices = pcall(hs.json.decode, out)
-      if not ok or type(devices) ~= "table" then return end
-      local connected = false
-      for _, d in ipairs(devices) do
-        if type(d.name) == "string" and d.name:match("^Sonsei") then connected = true end
-      end
+    if sonseiTask and sonseiTask:isRunning() then return end
+    -- Global so the task isn't garbage-collected while it runs.
+    sonseiTask = hs.task.new("/bin/sh", function(code)
+      if code > 1 then return end -- grep: 0 = found, 1 = not found
+      local connected = code == 0
       if connected == sonseiConnected then return end
       local first = sonseiConnected == nil
       sonseiConnected = connected
@@ -69,7 +68,8 @@ if hs.fs.attributes("/usr/local/bin/kanata") then
       elseif not first then
         hs.alert.show("Sonsei disconnected: built-in keyboard on")
       end
-    end, { "--connected", "--format", "json" }):start()
+    end, { "-c", [[/usr/sbin/ioreg -r -c IOHIDDevice -k Product | /usr/bin/grep -q '"Product" = "[^"]*Sonsei']] })
+    sonseiTask:start()
   end
 
   -- Globals so the timer and watcher aren't garbage-collected.

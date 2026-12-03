@@ -21,7 +21,6 @@ brew "wget"              # Download tool
 brew "tree"              # Directory tree viewer
 brew "htop"              # Interactive process viewer
 brew "kanata"            # Keyboard remapping (needs system permissions)
-brew "blueutil"          # Bluetooth CLI (Hammerspoon: built-in keyboard off while the Sonsei is connected)
 brew "tmux"              # Terminal multiplexer
 brew "mole"              # Deep clean and optimize Mac
 brew "ognistik/formulae/macrowhisper" # Keyboard macro triggered transcription
