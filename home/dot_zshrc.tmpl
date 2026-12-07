@@ -32,12 +32,16 @@ fi
 setopt autocd histignorespace rm_star_silent
 
 {{- if and (not .ephemeral) .personal }}
-{{-   if eq (output "scutil" "--get" "LocalHostName" | trim | lower) "shauns-m4-mac-mini" }}
+{{-   if and (eq .chezmoi.os "darwin") (eq (output "scutil" "--get" "LocalHostName" | trim | lower) "shauns-m4-mac-mini") }}
 # Mac mini runs unattended agents: only a read-only fine-grained token, read from the
 # login Keychain at shell start, never written into this file (2026-12-07).
 export GITHUB_TOKEN="$(security find-generic-password -a "$USER" -s github-readonly-token -w 2>/dev/null)"
 {{-   else }}
-export GITHUB_TOKEN={{ onepasswordRead "op://Private/GitHub PAT/token" | trim }}
+# Full-access token, read from the login Keychain at shell start rather than rendered
+# into this file in plain text (2026-12-07). Seed it once per Mac:
+#   security add-generic-password -U -a "$USER" -s github-token -w "$(op read 'op://Private/GitHub PAT/token')"
+# If more shell secrets arrive, move to fnox (see COMPARISON-Drewtopia.md).
+export GITHUB_TOKEN="$(security find-generic-password -a "$USER" -s github-token -w 2>/dev/null)"
 {{-   end }}
 {{- end }}
 
