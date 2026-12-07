@@ -6,7 +6,7 @@ version: 1.0.0
 # it also catches these run over ssh (`ssh root@192.168.50.2 'pct destroy 104'`).
 # Policy in config.toml: the pack asks; guest, dataset and pool destroys are denied.
 description: Proxmox, ZFS and tailnet operations that destroy guests, pools or nodes, cut a guest's network, restart a network-wide service (AdGuard DNS, Headscale), or rewrite its config.
-keywords: [qm, pct, zfs, zpool, pvesm, vzdump, headscale, tailscale, systemctl, service, /etc/]
+keywords: [qm, pct, pvesh, api2, zfs, zpool, pvesm, vzdump, headscale, tailscale, systemctl, service, /etc/]
 denial_banner: Homelab operation needs approval
 destructive_patterns:
   - name: proxmox-guest-destroy
@@ -14,6 +14,18 @@ destructive_patterns:
     severity: critical
     description: Destroys or rolls back a Proxmox VM or container.
     explanation: destroy removes the guest and its disks; rollback discards everything since the snapshot.
+  # The same operations through the Proxmox API: pvesh on the host, or the HTTP API
+  # (/api2/json, as the homeserver skill's curl recipes use) from anywhere.
+  - name: proxmox-api-guest-destroy
+    pattern: '\bpvesh\s+(?:delete|del)\s+\S*/(?:qemu|lxc)/\d+|(?:-X\s*|--request[\s=]+)DELETE\b[^\n;&|]*/api2/json/\S*/(?:qemu|lxc)/\d+|/api2/json/\S*/(?:qemu|lxc)/\d+\S*[^\n;&|]*(?:-X\s*|--request[\s=]+)DELETE\b|/(?:qemu|lxc)/\d+/snapshot/\S+/rollback'
+    severity: critical
+    description: Deletes, or rolls back, a Proxmox guest or snapshot through pvesh or the API.
+    explanation: Same as pct/qm destroy or rollback, by another route.
+  - name: proxmox-api-guest-stop
+    pattern: '/(?:qemu|lxc)/\d+/(?:status/(?:stop|shutdown|reboot|reset|suspend)|migrate)\b'
+    severity: high
+    description: Stops, restarts or moves a Proxmox guest through pvesh or the API.
+    explanation: Same as pct/qm stop, by another route.
   - name: proxmox-guest-stop
     pattern: '\b(?:qm|pct)\s+(?:stop|shutdown|reboot|reset|migrate)\b'
     severity: high

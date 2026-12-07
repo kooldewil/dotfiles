@@ -25,6 +25,7 @@ custom_paths = ["~/.config/dcg/packs/*.yaml"]
 # The homelab rules that lose data are denied outright; the rest of the pack asks
 # (2026-12-07). In auto mode hooks/dcg-auto-mode-ask.py turns those asks into denies.
 "shaunak.homelab:proxmox-guest-destroy" = "deny"
+"shaunak.homelab:proxmox-api-guest-destroy" = "deny"
 "shaunak.homelab:zfs-destroy" = "deny"
 "shaunak.homelab:zpool-destroy" = "deny"
 

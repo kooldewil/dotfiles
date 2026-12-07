@@ -4,6 +4,14 @@ deny	ssh root@192.168.50.2 'pct destroy 104'
 deny	ssh root@192.168.50.2 'qm rollback 200 pre-update'
 deny	ssh root@192.168.50.2 'zpool destroy tank'
 deny	zfs destroy -r tank/data
+deny	ssh root@192.168.50.2 'pvesh delete /nodes/pve/lxc/104'
+deny	curl -sk -X DELETE -H "$PVE" https://192.168.50.2:8006/api2/json/nodes/pve/lxc/104
+deny	curl -sk https://192.168.50.2:8006/api2/json/nodes/pve/qemu/200 --request DELETE -H "$PVE"
+deny	curl -sk -X POST -H "$PVE" https://192.168.50.2:8006/api2/json/nodes/pve/lxc/101/snapshot/pre/rollback
+ask	ssh root@192.168.50.2 'pvesh create /nodes/pve/lxc/100/status/stop'
+ask	curl -sk -X POST -H "$PVE" https://192.168.50.2:8006/api2/json/nodes/pve/lxc/105/status/reboot
+allow	curl -sk -H "$PVE" https://192.168.50.2:8006/api2/json/nodes/pve/lxc/101/status/current
+allow	ssh root@192.168.50.2 'pvesh get /nodes/pve/lxc'
 ask	ssh root@192.168.50.2 'pct stop 100'
 ask	ssh root@192.168.50.2 'pct reboot 105'
 ask	ssh root@192.168.50.3 'systemctl restart AdGuardHome'
