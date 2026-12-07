@@ -1,0 +1,36 @@
+{{- if eq .chezmoi.os "darwin" -}}
+#!/usr/bin/env bash
+# Install what the Brewfile (repo root) lists, on every `chezmoi apply` after it changes,
+# so an app added on one Mac reaches the other (adapted from Drewtopia/dotfiles' package
+# apply, 2026-12-07). Re-runs whenever the Brewfile changes:
+# hash: {{ joinPath .chezmoi.workingTree "Brewfile" | include | sha256sum }}
+#
+# - Installs only what's missing (--no-upgrade): upgrades stay with topgrade, and
+#   upgrading a running app (T3 Code, Claude) mid-session would kill it.
+# - Never uninstalls: run `brew bundle cleanup` by hand to see strays.
+# - Never prompts (stdin from /dev/null), so an unattended apply can't hang: a cask whose
+#   installer needs sudo, or a MAS app when the App Store isn't signed in, fails instead.
+#   Not skipped when unattended, because chezmoi records the hash either way and a
+#   skipped install would never be retried.
+# - Failures warn but never fail the apply; rerun the printed command to retry them.
+
+set -uo pipefail
+brewfile="{{ .chezmoi.workingTree }}/Brewfile"
+
+if ! command -v brew >/dev/null 2>&1; then
+    echo "[brew] Homebrew not installed; skipping Brewfile" >&2
+    exit 0
+fi
+
+if brew bundle check --no-upgrade --file="$brewfile" </dev/null >/dev/null 2>&1; then
+    echo "[brew] Brewfile already satisfied"
+    exit 0
+fi
+
+echo "[brew] Installing missing Brewfile entries..."
+if ! brew bundle install --no-upgrade --file="$brewfile" </dev/null; then
+    echo "[brew] Some entries failed (see above); the rest are installed. Retry with:" >&2
+    echo "[brew]   brew bundle --no-upgrade --file=\"$brewfile\"" >&2
+fi
+exit 0
+{{- end }}

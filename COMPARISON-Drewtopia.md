@@ -88,7 +88,7 @@ Arc, Orion, Zen, Firefox Developer Edition, iTerm2, WezTerm, Hazel, Home Assista
 | Git config location | `~/.gitconfig` (`dot_gitconfig.tmpl`) | `~/.config/git/config` (XDG), old `.gitconfig` removed |
 | Global git hooks | None (gitleaks only via Claude hook) | lefthook `hook.personal-*` in every repo |
 | Cross-platform | macOS + partial Windows (scoop) | macOS, Windows, WSL/Ubuntu, with CI on Ubuntu and macOS |
-| Package install | `Brewfile` via `install.sh` only | `mise bootstrap packages` applied by chezmoi on change |
+| Package install | `Brewfile`, `brew bundle --no-upgrade` on every change via chezmoi | `mise bootstrap packages` applied by chezmoi on change |
 | Secret management | 1Password `onepasswordRead` at apply; Dev vault service account for homelab scripts | fnox (1Password refs, daemon cache, service account, agent profile) + age |
 | Commit signing | SSH; signing-only key on the Mac mini, main auth key elsewhere | SSH, dedicated `git_signing` key + `allowed_signers` |
 | GitHub access on the always-on Mac | Per-repo deploy keys, read-only token, push guard | Main key via 1Password agent |
@@ -103,5 +103,5 @@ Arc, Orion, Zen, Firefox Developer Edition, iTerm2, WezTerm, Hazel, Home Assista
 1. ~~**A dedicated SSH signing key**~~ — done 2026-12-07 on the Mac mini (`~/.ssh/id_ed25519_signing`, GitHub Signing Key); other machines still sign with the main key.
 2. ~~**lefthook global git hooks**~~ — done 2026-12-07 (gitleaks + commit-check on every commit and push; no protected-branch rule); the Claude-only `git-commit-check.sh` was retired.
 3. ~~**Tests and CI for your hooks**~~ — done 2026-12-07: `tests/` (push guard, hook scripts, lefthook end to end, template rendering, settings merge), `mise run check`, GitHub Actions on Ubuntu. Fixed the bugs they found (jj-describe-claude env var, `python` → `python3`, memory sync commit message and new files).
-4. **Apply packages from chezmoi** (mise bootstrap or a `run_onchange` `brew bundle`) — your Brewfile only runs at install, so new apps on one Mac never reach the other.
+4. ~~**Apply packages from chezmoi**~~ — done 2026-12-07 (`run_onchange_after_20-brew-bundle`, install-only, no upgrades). Was: (mise bootstrap or a `run_onchange` `brew bundle`) — your Brewfile only runs at install, so new apps on one Mac never reach the other.
 5. **fnox for shell secrets** — generalises the Dev-vault service account you set up today to `GITHUB_TOKEN`, API keys and an agent profile, with a cache so nothing prompts.

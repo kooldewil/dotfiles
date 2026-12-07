@@ -13,10 +13,10 @@ export -f event # used inside `bash -c` checks
 
 # --- guard-sensitive-files.py: exit 2 blocks the tool call.
 sensitive() { event Read "$1" | python3 "$hooks/executable_guard-sensitive-files.py"; }
-for p in /x/.env /x/.env.production /x/.ssh/id_ed25519 /x/certs/server.pem /x/config/secrets.yaml /x/.aws/credentials; do
+for p in /x/.env /x/.env.production /x/.env.local.bak /x/.ssh/id_ed25519 /x/certs/server.pem /x/config/secrets.yaml /x/.aws/credentials; do
   refuse "guard-sensitive-files blocks $p" sensitive "$p"
 done
-for p in /x/README.md /x/src/app.py; do
+for p in /x/README.md /x/src/app.py /x/dot_config/homebrew/brew.env.tmpl; do
   check "guard-sensitive-files allows $p" sensitive "$p"
 done
 check "guard-sensitive-files fails open on bad JSON" bash -c "echo nope | python3 '$hooks/executable_guard-sensitive-files.py'"

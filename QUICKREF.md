@@ -91,10 +91,11 @@ brewup
 
 ### Add a new package to Brewfile
 ```bash
-chezmoi edit --apply Brewfile
-# Add your package, save, then run:
-brew bundle --file=~/.local/share/chezmoi/Brewfile
+cd ~/.local/share/chezmoi && $EDITOR Brewfile   # add the package, commit, push
+chezmoi apply   # any Mac: run_onchange_after_20-brew-bundle installs what's missing
 ```
+`chezmoi apply` (and `chezmoi update` on the other Mac) runs `brew bundle --no-upgrade`
+whenever the Brewfile changes: it installs missing entries, never upgrades or removes.
 
 ### Clean up unused packages
 ```bash

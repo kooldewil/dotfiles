@@ -114,9 +114,10 @@ SENSITIVE_PATH_PATTERNS = [
     'credential',
     'private_key',
     'privatekey',
-    '.env.',     # Catches .env.anything
     '/secrets/', # Secrets directories
 ]
+# .env.anything is matched on the file name in is_sensitive_file, not anywhere in the
+# path: a path pattern also caught files like brew.env.tmpl (2026-12-07).
 
 # =============================================================================
 # HOOK LOGIC
@@ -137,6 +138,8 @@ def is_sensitive_file(file_path: str) -> tuple[bool, str]:
     # Check exact filename match
     if file_name in SENSITIVE_FILENAMES:
         return True, f"'{file_name}' is a known sensitive file"
+    if file_name.startswith('.env.'):
+        return True, f"'{file_name}' is an environment file"
     
     # Check extension
     if path.suffix.lower() in SENSITIVE_EXTENSIONS:
