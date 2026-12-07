@@ -45,7 +45,14 @@ STRICT = re.compile(
     rf"(?:{SP}+(?P<remote>{NAME})(?:{SP}+{NAME})*)?{SP}*"
 )
 # Repo config that can change where or how a push goes, beyond the URL check.
-RISKY_CONFIG = r"^(core\.sshcommand|remote\.origin\.(receivepack|uploadpack|proxy|vcs)|include\.|includeif\.)"
+RISKY_CONFIG = (r"^(core\.(sshcommand|gitproxy)|remote\.origin\.(receivepack|uploadpack|proxy|vcs)"
+                r"|include\.|includeif\.)")
+# Keys that pick the push target: fine only when their value is `origin`.
+TARGET_CONFIG = r"^(remote\.pushdefault|branch\..*\.(pushremote|remote))$"
+# Git subcommands that send data to a remote; only the STRICT form may use them.
+NETWORK_WRITE = {"push", "send-pack", "http-push", "receive-pack", "upload-pack", "remote-ext", "remote-fd"}
+SEPARATORS = re.compile(r"&&|\|\||[;|&\n\r(){}`]|\$\(")
+GIT_OPTS_WITH_ARG = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path", "--config-env"}
 
 
 def normalized(cmd):
@@ -53,20 +60,47 @@ def normalized(cmd):
     return re.sub(r"['\"\\]", "", cmd)
 
 
-def alias_pushes(cmd, cwd):
-    """True if any `git <word>` in cmd runs an alias that could push or run a shell."""
-    toks = normalized(cmd).split()
-    for i, t in enumerate(toks):
-        if t.rsplit("/", 1)[-1] != "git":
+def builtins():
+    out = git("--list-cmds=main,nohelpers") or ""
+    return set(out.split()) - NETWORK_WRITE
+
+
+def unsafe_git_use(cmd):
+    """Reason string if any command in cmd is a git call we can't vouch for, else None.
+
+    Allowlist: every git invocation must use a literal built-in subcommand that doesn't
+    write to a remote, with no -c / --config-env. Aliases, variables, assembled words and
+    command names built from expansions are refused.
+    """
+    known = None
+    for seg in SEPARATORS.split(normalized(cmd)):
+        toks = seg.split()
+        while toks and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=\S*", toks[0]):
+            if toks[0].startswith("GIT_"):
+                return "GIT_* environment overrides aren't allowed on a command line"
+            toks = toks[1:]
+        if not toks:
             continue
-        j = i + 1
-        while j < len(toks) and toks[j].startswith("-"):
-            j += 2 if toks[j] in ("-C", "-c") else 1
-        if j < len(toks) and re.fullmatch(r"[A-Za-z0-9._-]+", toks[j]):
-            val = git("-C", cwd, "config", "--get", f"alias.{toks[j]}")
-            if val and (val.startswith("!") or re.search(r"push|send-pack|http-push", val)):
-                return True
-    return False
+        if "$" in toks[0]:
+            return "a command name built from a variable can't be checked"
+        for i, t in enumerate(toks):
+            if t.rsplit("/", 1)[-1] != "git":
+                continue
+            j = i + 1
+            while j < len(toks) and toks[j].startswith("-"):
+                if toks[j] in ("-c", "--config-env") or toks[j].startswith(("-c", "--config-env=")):
+                    return "git -c / --config-env overrides aren't allowed"
+                j += 2 if toks[j] in GIT_OPTS_WITH_ARG else 1
+            if j >= len(toks):
+                return "git without a plain subcommand (e.g. one built with $(...)) can't be checked"
+            sub = toks[j]
+            if known is None:
+                known = builtins()
+                if not known:
+                    return "couldn't list git's built-in commands"
+            if sub not in known:
+                return f"`git {sub}` isn't a plain built-in git command (aliases and variables are refused)"
+    return None
 HELP = ("Allowed form: `[cd <repo> &&] git [-C <repo>] push [-u] [origin [<branch>]]` "
         "for " + ", ".join(ALLOWED) + ". If the command only mentions a push (e.g. a commit "
         "message), write the text to a file and use `git commit -F <file>`.")
@@ -96,14 +130,16 @@ def main():
         return
     cmd = (data.get("tool_input") or {}).get("command") or ""
     cwd = data.get("cwd") or os.getcwd()
-    if alias_pushes(cmd, cwd):
-        deny("git push blocked: the command runs a git alias that can push or run a shell.")
-    flat = normalized(cmd)
-    if not (TRIGGER.search(flat) or EXPANSION_PUSH.search(cmd)):
+    m = STRICT.fullmatch(cmd)
+    if not m:
+        problem = unsafe_git_use(cmd)
+        if problem:
+            deny(f"git command blocked: {problem}.")
+        if TRIGGER.search(normalized(cmd)) or EXPANSION_PUSH.search(cmd):
+            deny("git push blocked: the command isn't a plain push in the allowed form.")
         return
     if "\n" in cmd or "\r" in cmd:
         deny("git push blocked: a push command must be a single line.")
-    m = STRICT.fullmatch(cmd)
     if not m:
         deny("git push blocked: the command isn't a plain push in the allowed form.")
     if m.group("remote") and m.group("remote") != "origin":
@@ -126,6 +162,10 @@ def main():
     risky = git("-C", top, "config", "--get-regexp", RISKY_CONFIG)
     if risky:
         deny(f"git push blocked: {top} has config that can redirect a push: {risky.split()[0]}.")
+    for line in (git("-C", top, "config", "--get-regexp", TARGET_CONFIG) or "").splitlines():
+        key, _, val = line.partition(" ")
+        if val.strip() != "origin":
+            deny(f"git push blocked: {key} points at {val.strip()!r}, not origin.")
     if top in {os.path.realpath(os.path.expanduser(p)) for p in ASK}:
         print(json.dumps({"hookSpecificOutput": {
             "hookEventName": "PreToolUse",
