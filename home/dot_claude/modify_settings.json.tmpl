@@ -42,7 +42,8 @@ retired_allow='[
 # Hook scripts dropped from the managed settings: any hook whose command contains one
 # of these is stripped, and entries or events left empty are removed.
 # 2026-10-21: vendored hooks replaced by dcg and git-commit-check.sh.
-retired_hooks='["hooks/block-dangerous-commands.sh", "hooks/end-of-turn.sh", "hooks/block-secrets.py"]'
+# 2026-12-07: git-push-guard.py replaced by the stricter guard-remote-writes.py.
+retired_hooks='["hooks/block-dangerous-commands.sh", "hooks/end-of-turn.sh", "hooks/block-secrets.py", "hooks/git-push-guard.py"]'
 
 # Marketplaces dropped from .chezmoidata/claude.toml: the merge never drops keys,
 # so remove them from extraKnownMarketplaces here.
@@ -74,7 +75,7 @@ merged=$(printf '%s' "$existing" | jq --argjson m "$managed" --argjson retired "
   | dm($m; $live)
   | .enabledPlugins = (($m.enabledPlugins // {}) + ($live.enabledPlugins // {}))
   | .permissions.allow -= $retired
-  # 2026-12-07: blanket push deny replaced by hooks/git-push-guard.py (allows ~/HomeRepo only)
+  # 2026-12-07: blanket push deny replaced by hooks/guard-remote-writes.py (allowlisted repos only)
   | .permissions.deny = ((.permissions.deny // []) - ["Bash(git push:*)"])
   | .extraKnownMarketplaces = ((.extraKnownMarketplaces // {}) | with_entries(select(.key as $k | $retired_mkts | index($k) | not)))
   | .hooks = ((.hooks // {}) | with_entries(.value |= (

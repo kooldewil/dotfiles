@@ -93,7 +93,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash -c 'python3 \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}\"/hooks/git-push-guard.py'"
+            "command": "bash -c 'python3 \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}\"/hooks/guard-remote-writes.py'"
           }
         ]
       },
