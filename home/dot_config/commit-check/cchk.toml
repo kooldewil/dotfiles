@@ -1,5 +1,5 @@
 # Global commit-check policy for every commit in every repo, passed via --config by
-# ~/.config/lefthook/lefthook-personal.yml (and ~/.claude/hooks/git-commit-check.sh)
+# ~/.config/lefthook/lefthook-personal.yml
 # when a repo has no cchk.toml of its own.
 [commit]
 conventional_commits = true

@@ -42,8 +42,9 @@ retired_allow='[
 # Hook scripts dropped from the managed settings: any hook whose command contains one
 # of these is stripped, and entries or events left empty are removed.
 # 2026-10-21: vendored hooks replaced by dcg and git-commit-check.sh.
-# 2026-12-07: git-push-guard.py replaced by the stricter guard-remote-writes.py.
-retired_hooks='["hooks/block-dangerous-commands.sh", "hooks/end-of-turn.sh", "hooks/block-secrets.py", "hooks/git-push-guard.py"]'
+# 2026-12-07: git-push-guard.py replaced by the stricter guard-remote-writes.py;
+# git-commit-check.sh replaced by the global lefthook hooks (all commits, not just Claude's).
+retired_hooks='["hooks/block-dangerous-commands.sh", "hooks/end-of-turn.sh", "hooks/block-secrets.py", "hooks/git-push-guard.py", "hooks/git-commit-check.sh"]'
 
 # Marketplaces dropped from .chezmoidata/claude.toml: the merge never drops keys,
 # so remove them from extraKnownMarketplaces here.

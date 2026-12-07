@@ -55,8 +55,8 @@ chezmoi = "latest"
 # Claude Code status line. Installed here so each repaint runs a local binary
 # instead of resolving the package through `bun x` on every run.
 "npm:ccstatusline" = "latest"
-# commit-check: Conventional Commits policy engine, run on Claude's commits by
-# ~/.claude/hooks/git-commit-precheck.sh (config: ~/.config/commit-check/cchk.toml).
+# commit-check: Conventional Commits policy engine, run on every commit by the global
+# lefthook hooks (~/.config/lefthook/lefthook-personal.yml, config ~/.config/commit-check/cchk.toml).
 "pipx:commit-check" = "latest"
 
 # Cross-platform shell tools

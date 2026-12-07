@@ -53,7 +53,7 @@ Arc, Orion, Zen, Firefox Developer Edition, iTerm2, WezTerm, Hazel, Home Assista
 ## 2. Things you have that Drew doesn't
 
 ### Dev tooling
-- **gitleaks** commit check through a Claude hook (`git-commit-check.sh`), plus commit-check on the new commit afterwards.
+- **gitleaks** instead of betterleaks in the global lefthook hooks (adopted 2026-12-07, no protected-branch rule).
 - **jj-aware Claude hooks**: `jj-block-trunk.sh`, `jj-describe-claude.sh`, `jj diff --stat` / `jj st` after edits and on stop.
 
 ### Terminal & shell
@@ -101,7 +101,7 @@ Arc, Orion, Zen, Firefox Developer Edition, iTerm2, WezTerm, Hazel, Home Assista
 ## 4. Suggested adoptions
 
 1. ~~**A dedicated SSH signing key**~~ — done 2026-12-07 on the Mac mini (`~/.ssh/id_ed25519_signing`, GitHub Signing Key); other machines still sign with the main key.
-2. **lefthook global git hooks with betterleaks** — a secret scan and protected-branch check on every commit and push in every repo, whoever runs git, instead of only when Claude commits.
+2. ~~**lefthook global git hooks**~~ — done 2026-12-07 (gitleaks + commit-check on every commit and push; no protected-branch rule); the Claude-only `git-commit-check.sh` was retired.
 3. **Tests and CI for your hooks** — Drew tests every hook; yours have untested bugs (`jj-describe-claude.sh` reads an env var Claude doesn't set, `guard-sensitive-files` calls `python` not `python3`).
 4. **Apply packages from chezmoi** (mise bootstrap or a `run_onchange` `brew bundle`) — your Brewfile only runs at install, so new apps on one Mac never reach the other.
 5. **fnox for shell secrets** — generalises the Dev-vault service account you set up today to `GITHUB_TOKEN`, API keys and an agent profile, with a cache so nothing prompts.

@@ -9,3 +9,5 @@
 # 2026-12-01: Leader Key no longer used; its config left the source.
 .config/leaderkey
 Library/Application Support/Leader Key
+# 2026-12-07: Claude-only commit hook replaced by global lefthook hooks.
+.claude/hooks/git-commit-check.sh
