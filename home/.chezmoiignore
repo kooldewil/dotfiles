@@ -31,6 +31,13 @@ README.md
 .ssh/id_ed25519
 {{ end }}
 
+{{ if and (eq .chezmoi.os "darwin") (eq (output "scutil" "--get" "LocalHostName" | trim | lower) "shauns-m4-mac-mini") }}
+# Mac mini runs unattended agents: no full-access GitHub key on disk (2026-12-07).
+# Pushes to home-repo/dotfiles use per-repo deploy keys (~/.ssh/config.local);
+# everything else uses the same key via the 1Password SSH agent (Touch ID).
+.ssh/id_ed25519
+{{ end }}
+
 {{ if ne .chezmoi.os "darwin" }}
 # macOS-only — skip on non-macOS
 .zshrc

@@ -32,7 +32,13 @@ fi
 setopt autocd histignorespace rm_star_silent
 
 {{- if and (not .ephemeral) .personal }}
+{{-   if eq (output "scutil" "--get" "LocalHostName" | trim | lower) "shauns-m4-mac-mini" }}
+# Mac mini runs unattended agents: only a read-only fine-grained token, read from the
+# login Keychain at shell start, never written into this file (2026-12-07).
+export GITHUB_TOKEN="$(security find-generic-password -a "$USER" -s github-readonly-token -w 2>/dev/null)"
+{{-   else }}
 export GITHUB_TOKEN={{ onepasswordRead "op://Private/GitHub PAT/token" | trim }}
+{{-   end }}
 {{- end }}
 
 # Modular shell config (mise activation, tools, aliases, functions)

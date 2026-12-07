@@ -23,10 +23,14 @@ import re
 import subprocess
 import sys
 
-# repo (toplevel) -> the only push URL allowed for it
+# repo (toplevel) -> push URLs allowed for it. The github-* host aliases use per-repo
+# deploy keys on the Mac mini (~/.ssh/config.local, 2026-12-07); the github.com form
+# is what other machines use.
 ALLOWED = {
-    "~/HomeRepo": "git@github.com:kooldewil/home-repo.git",
-    "~/.local/share/chezmoi": "git@github.com:kooldewil/dotfiles.git",
+    "~/HomeRepo": ["git@github-home-repo:kooldewil/home-repo.git",
+                   "git@github.com:kooldewil/home-repo.git"],
+    "~/.local/share/chezmoi": ["git@github-dotfiles:kooldewil/dotfiles.git",
+                               "git@github.com:kooldewil/dotfiles.git"],
 }
 # Repos whose pushes still need the user's approval after passing every check.
 # chezmoi holds this hook and the Claude settings, and a push reaches the MacBook
@@ -157,8 +161,8 @@ def main():
     if (git("-C", top, "remote") or "").split() != ["origin"]:
         deny(f"git push blocked: {top} must have exactly one remote, `origin`.")
     urls = (git("-C", top, "remote", "get-url", "--push", "--all", "origin") or "").splitlines()
-    if urls != [pinned[top]]:
-        deny(f"git push blocked: origin's push URLs are {urls}, expected only {pinned[top]}.")
+    if len(urls) != 1 or urls[0] not in pinned[top]:
+        deny(f"git push blocked: origin's push URLs are {urls}, expected one of {pinned[top]}.")
     risky = git("-C", top, "config", "--get-regexp", RISKY_CONFIG)
     if risky:
         deny(f"git push blocked: {top} has config that can redirect a push: {risky.split()[0]}.")
@@ -170,7 +174,7 @@ def main():
         print(json.dumps({"hookSpecificOutput": {
             "hookEventName": "PreToolUse",
             "permissionDecision": "ask",
-            "permissionDecisionReason": f"Push to {pinned[top]}: this repo holds the Claude hooks "
+            "permissionDecisionReason": f"Push to {urls[0]}: this repo holds the Claude hooks "
                                         "and settings, so each push needs your approval."}}))
 
 
