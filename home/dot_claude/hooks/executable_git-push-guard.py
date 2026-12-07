@@ -13,7 +13,7 @@ import shlex
 import subprocess
 import sys
 
-ALLOWED_REPOS = ["~/HomeRepo"]
+ALLOWED_REPOS = ["~/HomeRepo", "~/.local/share/chezmoi"]
 
 GIT_OPTS_WITH_ARG = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path"}
 # Commands that run their arguments as another command: a push inside them can't be resolved.
