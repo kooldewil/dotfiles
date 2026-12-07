@@ -6,10 +6,8 @@
 # by mise — see ~/.config/mise/config.toml.
 
 # Taps
-tap "nikitabobko/tap"
 tap "ognistik/formulae"
 tap "mfkrause/tap"
-tap "FelixKratz/formulae"
 
 # Bootstrap — must be in brew so they're available before mise runs
 brew "mise"              # Runtime version manager — installs all CLI dev tools
@@ -31,7 +29,6 @@ brew "switchaudio-osx"   # SwitchAudioSource — Stream Deck meeting keys set mi
 
 # Terminal & Window Management
 cask "ghostty"                # GPU-accelerated terminal emulator
-brew "FelixKratz/formulae/borders" # Window border highlights (used by aerospace)
 cask "hammerspoon"            # Lua automation (cursor-jump hotkey)
 
 # Fonts (for Powerlevel10k)

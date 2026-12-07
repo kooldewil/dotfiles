@@ -2,7 +2,7 @@
 
 Fetched fresh from `Drewtopia/dotfiles` (`main`, last push 2026-12-07) on 2026-12-07 and compared with the local chezmoi source. Replaces the 2026-10-21 version.
 
-The two repos still share a lot of DNA: zinit + p10k, the numbered `shell/` modules, tmux with sessionx/floax, LazyVim, jj with the same revsets, kanata home-row mods, AeroSpace workspaces, television, dcg and a jq `modify_` script for Claude settings. The differences are mostly in how far each side has taken automation, testing and agent guardrails.
+The two repos still share a lot of DNA: zinit + p10k, the numbered `shell/` modules, tmux with sessionx/floax, LazyVim, jj with the same revsets, kanata home-row mods, television, dcg and a jq `modify_` script for Claude settings. The differences are mostly in how far each side has taken automation, testing and agent guardrails.
 
 ## 1. Things Drew has that you don't
 
@@ -25,7 +25,7 @@ The two repos still share a lot of DNA: zinit + p10k, the numbered `shell/` modu
 
 ### Window management
 - **dockutil script** that strips the default Dock apps. (`.chezmoiscripts/darwin/run_onchange_after_60-configure-dock`)
-- AeroSpace **starts enabled** at login (yours starts with `enable off`).
+- **AeroSpace** window manager (you dropped AeroSpace and borders on 2026-12-07).
 
 ### Claude Code / AI tooling
 - **Shared agent hub** — `Drewtopia/hub` cloned as an external; `~/.claude/{agents,memory,mods,rules}` and `~/.agents/AGENTS.md` are symlinks into it, shared by Claude and Codex.
