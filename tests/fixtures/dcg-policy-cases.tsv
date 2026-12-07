@@ -8,6 +8,15 @@ deny	ssh root@192.168.50.2 'pvesh delete /nodes/pve/lxc/104'
 deny	curl -sk -X DELETE -H "$PVE" https://192.168.50.2:8006/api2/json/nodes/pve/lxc/104
 deny	curl -sk https://192.168.50.2:8006/api2/json/nodes/pve/qemu/200 --request DELETE -H "$PVE"
 deny	curl -sk -X POST -H "$PVE" https://192.168.50.2:8006/api2/json/nodes/pve/lxc/101/snapshot/pre/rollback
+deny	curl -sk -X 'DELETE' -H "$PVE" https://192.168.50.2:8006/api2/json/nodes/pve/lxc/104
+deny	curl -sk -X delete https://192.168.50.2:8006/api2/extjs/nodes/pve/qemu/200
+deny	wget --method=DELETE https://192.168.50.2:8006/api2/json/nodes/pve/lxc/104
+deny	http DELETE https://192.168.50.2:8006/api2/json/nodes/pve/storage/local/content/local:vm-104-disk-0
+deny	ssh root@192.168.50.2 'pvesh delete /nodes/pve/storage/local/content/local:vm-104-disk-0'
+ask	ssh root@192.168.50.2 'pvesh create /nodes/pve/stopall'
+ask	ssh root@192.168.50.2 'pvesh create /nodes/pve/status -command reboot'
+ask	curl -sk -X POST -d command=shutdown https://192.168.50.2:8006/api2/json/nodes/pve/status
+allow	curl -sk -H "$PVE" https://192.168.50.2:8006/api2/json/nodes/pve/status
 ask	ssh root@192.168.50.2 'pvesh create /nodes/pve/lxc/100/status/stop'
 ask	curl -sk -X POST -H "$PVE" https://192.168.50.2:8006/api2/json/nodes/pve/lxc/105/status/reboot
 allow	curl -sk -H "$PVE" https://192.168.50.2:8006/api2/json/nodes/pve/lxc/101/status/current

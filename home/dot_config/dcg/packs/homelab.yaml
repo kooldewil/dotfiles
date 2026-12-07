@@ -16,16 +16,19 @@ destructive_patterns:
     explanation: destroy removes the guest and its disks; rollback discards everything since the snapshot.
   # The same operations through the Proxmox API: pvesh on the host, or the HTTP API
   # (/api2/json, as the homeserver skill's curl recipes use) from anywhere.
-  - name: proxmox-api-guest-destroy
-    pattern: '\bpvesh\s+(?:delete|del)\s+\S*/(?:qemu|lxc)/\d+|(?:-X\s*|--request[\s=]+)DELETE\b[^\n;&|]*/api2/json/\S*/(?:qemu|lxc)/\d+|/api2/json/\S*/(?:qemu|lxc)/\d+\S*[^\n;&|]*(?:-X\s*|--request[\s=]+)DELETE\b|/(?:qemu|lxc)/\d+/snapshot/\S+/rollback'
+  # Deliberately broad (security reviews, 2026-12-07): any DELETE that mentions the API
+  # path, whatever the client (curl -X/--request, wget --method, httpie) or quoting, and
+  # any pvesh delete. That covers guests, snapshots, storage volumes and the rest.
+  - name: proxmox-api-delete
+    pattern: '\bpvesh\s+(?:delete|del)\b|(?i:/api2/[^\n;&|]*\bDELETE\b|\bDELETE\b[^\n;&|]*/api2/)|/(?:qemu|lxc)/\d+/snapshot/\S+/rollback'
     severity: critical
-    description: Deletes, or rolls back, a Proxmox guest or snapshot through pvesh or the API.
-    explanation: Same as pct/qm destroy or rollback, by another route.
+    description: Deletes something, or rolls back a snapshot, through pvesh or the Proxmox API.
+    explanation: Same as pct/qm destroy, pvesm free or a rollback, by another route.
   - name: proxmox-api-guest-stop
-    pattern: '/(?:qemu|lxc)/\d+/(?:status/(?:stop|shutdown|reboot|reset|suspend)|migrate)\b'
+    pattern: '/(?:qemu|lxc)/\d+/(?:status/(?:stop|shutdown|reboot|reset|suspend)|migrate)\b|/nodes/[^/\s''"]+/(?:stopall|migrateall|suspendall)\b|/nodes/[^/\s''"]+/status\b[^\n;&|]*\bcommand[=\s]+[''"]?(?:reboot|shutdown)|\bpvesh\s+(?:create|set)\s+\S*/nodes/[^/\s''"]+/status\b|(?i:(?:-X\s*|--request[\s=]+|--method[\s=]+)[''"]?POST\b[^\n;&|]*/nodes/[^/\s''"]+/status\b|/nodes/[^/\s''"]+/status\b[^\n;&|]*(?:-X\s*|--request[\s=]+|--method[\s=]+)[''"]?POST\b)'
     severity: high
-    description: Stops, restarts or moves a Proxmox guest through pvesh or the API.
-    explanation: Same as pct/qm stop, by another route.
+    description: Stops, restarts or moves a Proxmox guest, every guest on a node, or the node itself, through pvesh or the API.
+    explanation: Same as pct/qm stop or rebooting the host, by another route.
   - name: proxmox-guest-stop
     pattern: '\b(?:qm|pct)\s+(?:stop|shutdown|reboot|reset|migrate)\b'
     severity: high
