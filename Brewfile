@@ -67,6 +67,7 @@ cask "feedflow"           # RSS reader (syncs with FreshRSS on the homeserver)
 
 # Browsers
 cask "google-chrome"      # Chrome
+cask "cra"                # Chromium browser, replaces Arc (sunset 2026-12-22); self-updates
 
 # Communication
 cask "discord"
