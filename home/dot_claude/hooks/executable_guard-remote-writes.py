@@ -185,6 +185,10 @@ def main():
         if val.strip() != "origin":
             deny(f"git push blocked: {key} points at {val.strip()!r}, not origin.")
     if top in {os.path.realpath(os.path.expanduser(p)) for p in ASK}:
+        # In auto mode a classifier, not a person, can approve an ask (2026-12-07).
+        if data.get("permission_mode") == "auto":
+            deny(f"git push blocked: pushes to {urls[0]} need your approval, and in auto "
+                 "mode nobody would see the prompt.")
         print(json.dumps({"hookSpecificOutput": {
             "hookEventName": "PreToolUse",
             "permissionDecision": "ask",

@@ -8,6 +8,7 @@ jq = "latest"
 "aqua:gitleaks/gitleaks" = "latest"
 "aqua:jj-vcs/jj" = "latest"
 "pipx:commit-check" = "latest"
+"github:Dicklesworthstone/destructive_command_guard" = "latest"
 
 [tasks.check]
 description = "Run every test suite in tests/"

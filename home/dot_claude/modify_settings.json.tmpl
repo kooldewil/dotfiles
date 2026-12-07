@@ -43,8 +43,10 @@ retired_allow='[
 # of these is stripped, and entries or events left empty are removed.
 # 2026-10-21: vendored hooks replaced by dcg and git-commit-check.sh.
 # 2026-12-07: git-push-guard.py replaced by the stricter guard-remote-writes.py;
-# git-commit-check.sh replaced by the global lefthook hooks (all commits, not just Claude's).
-retired_hooks='["hooks/block-dangerous-commands.sh", "hooks/end-of-turn.sh", "hooks/block-secrets.py", "hooks/git-push-guard.py", "hooks/git-commit-check.sh"]'
+# git-commit-check.sh replaced by the global lefthook hooks (all commits, not just Claude's);
+# guard-sensitive-files.py run via `python` (not python3) left behind by the merge. Matching
+# is by substring, and `python "` is not a substring of the managed `python3 "` command.
+retired_hooks='["hooks/block-dangerous-commands.sh", "hooks/end-of-turn.sh", "hooks/block-secrets.py", "hooks/git-push-guard.py", "hooks/git-commit-check.sh", "python \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}\"/hooks/guard-sensitive-files.py"]'
 
 # Marketplaces dropped from .chezmoidata/claude.toml: the merge never drops keys,
 # so remove them from extraKnownMarketplaces here.

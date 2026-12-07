@@ -45,12 +45,12 @@ class Guard(unittest.TestCase):
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
-    def decide(self, cmd, cwd="HomeRepo"):
+    def decide(self, cmd, cwd="HomeRepo", mode="bypassPermissions"):
         env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
         env["HOME"] = self.home
         env["GIT_CONFIG_NOSYSTEM"] = "1"
         event = {"tool_name": "Bash", "tool_input": {"command": cmd},
-                 "cwd": os.path.join(self.home, cwd)}
+                 "cwd": os.path.join(self.home, cwd), "permission_mode": mode}
         out = subprocess.run([sys.executable, HOOK], input=json.dumps(event),
                              capture_output=True, text=True, env=env)
         self.assertEqual(out.stderr, "", f"hook crashed on {cmd!r}")
@@ -95,6 +95,12 @@ class Guard(unittest.TestCase):
     def test_clean_repos(self):
         self.assertEqual(self.decide("git push"), "allow")
         self.assertEqual(self.decide("git push", ".local/share/chezmoi"), "ask")
+
+    # In auto mode nobody sees an ask, so a push that needs approval is denied instead.
+    def test_auto_mode(self):
+        self.assertEqual(self.decide("git push", ".local/share/chezmoi", mode="auto"), "deny")
+        self.assertEqual(self.decide("git push", mode="auto"), "allow")
+        self.assertEqual(self.decide("git push", ".local/share/chezmoi", mode="default"), "ask")
 
 
 if __name__ == "__main__":

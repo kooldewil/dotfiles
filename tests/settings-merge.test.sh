@@ -14,6 +14,7 @@ live='{
   "hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [
     {"type": "command", "command": "bash -c ~/.claude/hooks/git-commit-check.sh pre"},
     {"type": "command", "command": "python3 ~/.claude/hooks/git-push-guard.py"},
+    {"type": "command", "command": "python \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}\"/hooks/guard-sensitive-files.py"},
     {"type": "command", "command": "echo mine"}]}]}
 }'
 
@@ -32,6 +33,8 @@ refuse "strips retired git-commit-check.sh" q '[.. | .command? // empty | select
 refuse "strips retired git-push-guard.py" q '[.. | .command? // empty | select(contains("git-push-guard.py"))] | length > 0'
 check "has the push guard on Bash" q '[.hooks.PreToolUse[] | .hooks[].command | select(contains("guard-remote-writes.py"))] | length == 1'
 check "runs guard-sensitive-files with python3" q '[.. | .command? // empty | select(contains("python3 \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}\"/hooks/guard-sensitive-files.py"))] | length == 1'
+refuse "strips guard-sensitive-files run via python" q '[.. | .command? // empty | select(contains("python \"${CLAUDE_CONFIG_DIR"))] | length > 0'
+check "has the dcg auto-mode hook" q '[.hooks.PreToolUse[] | select(.matcher == "Bash|PowerShell|Monitor") | .hooks[].command | select(contains("dcg-auto-mode-ask.py"))] | length == 1'
 check "merging twice changes nothing" bash -c "bash '$tmp/merge.sh' <'$tmp/out.json' | cmp -s - '$tmp/out.json'"
 
 finish

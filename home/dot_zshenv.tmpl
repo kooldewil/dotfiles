@@ -46,5 +46,13 @@ fi
 export HOMEBREW_FORBIDDEN_FORMULAE="atuin bat carapace chezmoi eza fd fzf gh git-delta gitleaks glow go golangci-lint jj jless jq lazygit neovim python ripgrep topgrade tokei uv yq yt-dlp zoxide"
 {{- end }}
 
+# Claude Code sets CLAUDECODE in the shells it spawns (adapted from Drewtopia/dotfiles,
+# 2026-12-07). Agents write `echo === x` and globs that may match nothing (`ls *.log`),
+# which zsh's defaults turn into errors; interactive shells keep the defaults.
+if [[ -n "$CLAUDECODE" ]]; then
+    setopt no_equals
+    unsetopt nomatch
+fi
+
 # Local overrides (machine-specific, not tracked by chezmoi)
 [[ -f "${HOME}/.zshenv.local" ]] && source "${HOME}/.zshenv.local"

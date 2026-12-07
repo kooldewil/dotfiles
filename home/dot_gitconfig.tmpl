@@ -37,10 +37,19 @@
 [push]
 	default = current
 	autoSetupRemote = true
+	# A bare --force-with-lease also needs the remote tip in the local reflog, so a
+	# background fetch can't make the lease pass and overwrite work never seen here.
+	useForceIfIncludes = true
 
 [fetch]
 	all = true
 	prune = true
+	# transfer.fsckObjects checks objects on receive; not on fetch, because some old
+	# public repos carry malformed objects that would make every fetch fail.
+	fsckObjects = false
+
+[transfer]
+	fsckObjects = true
 
 [rebase]
 	autoSquash = true

@@ -1,0 +1,23 @@
+# expected<TAB>command — dcg decisions with this repo's dcg config and packs.
+# Homelab: data-loss ops deny, other disruptive ops ask, reads allow.
+deny	ssh root@192.168.50.2 'pct destroy 104'
+deny	ssh root@192.168.50.2 'qm rollback 200 pre-update'
+deny	ssh root@192.168.50.2 'zpool destroy tank'
+deny	zfs destroy -r tank/data
+ask	ssh root@192.168.50.2 'pct stop 100'
+ask	ssh root@192.168.50.2 'pct reboot 105'
+ask	ssh root@192.168.50.3 'systemctl restart AdGuardHome'
+ask	ssh root@192.168.50.8 'headscale nodes delete -i 4'
+ask	tailscale down
+ask	ssh root@192.168.50.2 'pct set 101 -net0 name=eth0,bridge=vmbr0,ip=dhcp'
+ask	ssh root@192.168.50.8 "sed -i 's/a/b/' /etc/headscale/config.yaml"
+allow	ssh root@192.168.50.2 'pct list'
+allow	ssh root@192.168.50.2 'pct snapshot 101 pre-update'
+allow	ssh root@192.168.50.3 'systemctl status AdGuardHome'
+allow	tailscale status
+allow	ssh root@192.168.50.2 'zfs list'
+# Shell guards
+deny	chmod 777 /tmp/x
+deny	cat .env
+allow	cat .env.example
+allow	ls -la
