@@ -7,6 +7,7 @@ jq = "latest"
 "aqua:evilmartians/lefthook" = "latest"
 "aqua:gitleaks/gitleaks" = "latest"
 "aqua:jj-vcs/jj" = "latest"
+"aqua:koalaman/shellcheck" = "latest"
 "pipx:commit-check" = "latest"
 "github:Dicklesworthstone/destructive_command_guard" = "latest"
 

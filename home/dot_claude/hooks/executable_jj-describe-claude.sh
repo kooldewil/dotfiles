@@ -13,7 +13,7 @@ file=${file##*/}
 desc=$(jj log -r @ --no-graph -T 'description' 2>/dev/null)
 if [ -z "$desc" ] || [ "$desc" = "(no description set)" ]; then
     jj describe -m "claude: $file" --quiet 2>/dev/null
-elif echo "$desc" | grep -q '^claude:' && ! echo "$desc" | grep -qF "$file"; then
+elif grep -q '^claude:' <<<"$desc" && ! grep -qF "$file" <<<"$desc"; then
     jj describe -m "$desc, $file" --quiet 2>/dev/null
 fi
 exit 0

@@ -5,6 +5,7 @@
 # guards are present. Rendering alone misses a broken jq program.
 # Run: bash tests/settings-merge.test.sh
 set -uo pipefail
+# shellcheck source=lib.sh
 . "$(dirname "$0")/lib.sh"
 
 live='{

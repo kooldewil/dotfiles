@@ -5,6 +5,7 @@
 # automatic commits must pass the same message policy.
 # Run: bash tests/lefthook.test.sh  (needs lefthook, gitleaks, commit-check)
 set -uo pipefail
+# shellcheck source=lib.sh
 . "$(dirname "$0")/lib.sh"
 
 for t in lefthook gitleaks commit-check; do
@@ -31,7 +32,9 @@ git init -q --bare "$tmp/remote.git"
 git init -q -b main "$tmp/repo"
 cd "$tmp/repo" || exit 1
 git remote add origin "$tmp/remote.git"
-token() { printf 'GITHUB_TOKEN=ghp_%s\n' "$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 36)"; }
+# Bounded input: `tr </dev/urandom | head` only ends if tr dies of SIGPIPE, and a parent
+# that ignores SIGPIPE (some agent harnesses do) leaves tr reading forever.
+token() { printf 'GITHUB_TOKEN=ghp_%s\n' "$(head -c 1024 /dev/urandom | LC_ALL=C tr -dc 'A-Za-z0-9' | cut -c1-36)"; }
 
 echo a >a.txt && git add a.txt
 check "allows a Conventional commit" git commit -q -m "feat: add a"

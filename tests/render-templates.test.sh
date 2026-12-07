@@ -5,6 +5,7 @@
 # are skipped; each skip is printed.
 # Run: bash tests/render-templates.test.sh
 set -uo pipefail
+# shellcheck source=lib.sh
 . "$(dirname "$0")/lib.sh"
 
 while IFS= read -r f; do

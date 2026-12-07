@@ -3,6 +3,7 @@
 # (event JSON on stdin) and checks what it does. The push guard has its own suite.
 # Run: bash tests/hooks.test.sh
 set -uo pipefail
+# shellcheck source=lib.sh
 . "$(dirname "$0")/lib.sh"
 hooks="$repo/home/dot_claude/hooks"
 export GIT_CONFIG_GLOBAL="$tmp/gitconfig" GIT_CONFIG_NOSYSTEM=1

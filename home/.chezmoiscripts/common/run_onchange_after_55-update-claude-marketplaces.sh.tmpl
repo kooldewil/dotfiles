@@ -20,7 +20,7 @@ fi
 registered=$(claude plugin marketplace list --json 2>/dev/null | jq -r '.[].name' 2>/dev/null || true)
 
 {{- range $name, $repo := .marketplaces }}
-if printf '%s\n' "$registered" | grep -qxF {{ $name | quote }}; then
+if grep -qxF {{ $name | quote }} <<<"$registered"; then
   echo "  marketplace {{ $name }} already registered"
 elif output=$(claude plugin marketplace add {{ $repo }} 2>&1); then
   echo "✓ marketplace {{ $name }} registered"
@@ -31,7 +31,7 @@ fi
 
 # 2026-11-28: retired marketplaces (no plugins installed from them)
 for name in caveman claude-brain-sync qmd; do
-  if printf '%s\n' "$registered" | grep -qxF "$name"; then
+  if grep -qxF "$name" <<<"$registered"; then
     claude plugin marketplace remove "$name" >/dev/null 2>&1 \
       && echo "✓ marketplace $name removed" \
       || echo "⚠️  marketplace $name remove failed" >&2

@@ -3,6 +3,7 @@
 # in fixtures/dcg-policy-cases.tsv and checks its decision (deny / ask / allow).
 # Run: bash tests/dcg-policy.test.sh  (needs dcg)
 set -uo pipefail
+# shellcheck source=lib.sh
 . "$(dirname "$0")/lib.sh"
 
 command -v dcg >/dev/null 2>&1 || { fail "dcg not installed"; finish; exit; }

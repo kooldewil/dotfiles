@@ -5,7 +5,9 @@
 set -uo pipefail
 test -d .jj || exit 0
 
-if jj log -r @ --no-graph -T 'if(self.contained_in("trunk()") || self.contained_in("develop()"), "BLOCKED")' 2>/dev/null | grep -q BLOCKED; then
+# Here-string, not a pipe: with pipefail, `cmd | grep -q` can fail after grep matched.
+state=$(jj log -r @ --no-graph -T 'if(self.contained_in("trunk()") || self.contained_in("develop()"), "BLOCKED")' 2>/dev/null)
+if grep -q BLOCKED <<<"$state"; then
     echo 'Cannot modify trunk or develop - run: jj new' >&2
     exit 1
 fi
