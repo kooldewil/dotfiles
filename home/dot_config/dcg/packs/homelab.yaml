@@ -20,12 +20,12 @@ destructive_patterns:
   # path, whatever the client (curl -X/--request, wget --method, httpie) or quoting, and
   # any pvesh delete. That covers guests, snapshots, storage volumes and the rest.
   - name: proxmox-api-delete
-    pattern: '\bpvesh\s+(?:delete|del)\b|(?i:/api2/[^\n;&|]*\bDELETE\b|\bDELETE\b[^\n;&|]*/api2/)|/(?:qemu|lxc)/\d+/snapshot/\S+/rollback'
+    pattern: '\bpvesh\s+(?:delete|del)\b|(?i:/api2/(?:[^\n;&|]|&(?=\S))*\bDELETE\b|\bDELETE\b(?:[^\n;&|]|&(?=\S))*/api2/)|/(?:qemu|lxc)/\d+/snapshot/\S+/rollback'
     severity: critical
     description: Deletes something, or rolls back a snapshot, through pvesh or the Proxmox API.
     explanation: Same as pct/qm destroy, pvesm free or a rollback, by another route.
   - name: proxmox-api-guest-stop
-    pattern: '/(?:qemu|lxc)/\d+/(?:status/(?:stop|shutdown|reboot|reset|suspend)|migrate)\b|/nodes/[^/\s''"]+/(?:stopall|migrateall|suspendall)\b|/nodes/[^/\s''"]+/status\b[^\n;&|]*\bcommand[=\s]+[''"]?(?:reboot|shutdown)|\bpvesh\s+(?:create|set)\s+\S*/nodes/[^/\s''"]+/status\b|(?i:(?:-X\s*|--request[\s=]+|--method[\s=]+)[''"]?POST\b[^\n;&|]*/nodes/[^/\s''"]+/status\b|/nodes/[^/\s''"]+/status\b[^\n;&|]*(?:-X\s*|--request[\s=]+|--method[\s=]+)[''"]?POST\b)'
+    pattern: '/(?:qemu|lxc)/\d+/(?:status/(?:stop|shutdown|reboot|reset|suspend)|migrate)\b|(?:^|[\s/''"])nodes/[^/\s''"]+/(?:stopall|migrateall|suspendall)\b|(?:^|[\s/''"])nodes/[^/\s''"]+/status\b[^\n;&|]*\bcommand[=\s]+[''"]?(?:reboot|shutdown)|\bpvesh\s+(?:create|set)\s+\S*(?:^|[\s/''"])nodes/[^/\s''"]+/status\b|(?i:(?:-X\s*|--request[\s=]+|--method[\s=]+)[''"]?POST\b[^\n;&|]*(?:^|[\s/''"])nodes/[^/\s''"]+/status\b|(?:^|[\s/''"])nodes/[^/\s''"]+/status\b[^\n;&|]*(?:-X\s*|--request[\s=]+|--method[\s=]+)[''"]?POST\b)'
     severity: high
     description: Stops, restarts or moves a Proxmox guest, every guest on a node, or the node itself, through pvesh or the API.
     explanation: Same as pct/qm stop or rebooting the host, by another route.

@@ -16,6 +16,10 @@ deny	ssh root@192.168.50.2 'pvesh delete /nodes/pve/storage/local/content/local:
 ask	ssh root@192.168.50.2 'pvesh create /nodes/pve/stopall'
 ask	ssh root@192.168.50.2 'pvesh create /nodes/pve/status -command reboot'
 ask	curl -sk -X POST -d command=shutdown https://192.168.50.2:8006/api2/json/nodes/pve/status
+deny	curl -sk "https://192.168.50.2:8006/api2/json/nodes/pve/lxc/104?force=1&purge=1" -X DELETE
+deny	curl -sk -X DELETE "https://192.168.50.2:8006/api2/json/nodes/pve/lxc/104?force=1&purge=1"
+ask	ssh root@192.168.50.2 'pvesh create nodes/pve/status -command reboot'
+ask	ssh root@192.168.50.2 'pvesh create nodes/pve/stopall'
 allow	curl -sk -H "$PVE" https://192.168.50.2:8006/api2/json/nodes/pve/status
 ask	ssh root@192.168.50.2 'pvesh create /nodes/pve/lxc/100/status/stop'
 ask	curl -sk -X POST -H "$PVE" https://192.168.50.2:8006/api2/json/nodes/pve/lxc/105/status/reboot
