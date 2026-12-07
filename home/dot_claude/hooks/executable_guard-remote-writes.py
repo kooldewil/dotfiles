@@ -57,7 +57,7 @@ TARGET_CONFIG = r"^(remote\.pushdefault|branch\..*\.(pushremote|remote))$"
 NETWORK_WRITE = {"push", "send-pack", "http-push", "receive-pack", "upload-pack", "remote-ext", "remote-fd"}
 SEPARATORS = re.compile(r"&&|\|\||[;|&\n\r(){}`]|\$\(")
 GIT_OPTS_WITH_ARG = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path", "--config-env"}
-COMMAND_WRAPPERS = {"sudo", "xargs", "env", "command", "exec", "nohup", "time", "nice", "timeout", "do", "then", "else", "!"}
+NAMESPACE_ARG_COMMANDS = {"ssh-keygen"}
 
 
 def normalized(cmd):
@@ -89,15 +89,14 @@ def unsafe_git_use(cmd):
         # No check on command names built from variables ($X): it blocked ordinary
         # commands (segments split inside quoted regexes), and since 2026-12-07 the
         # hard boundary is the Mac mini's per-repo deploy keys, not this hook.
-        # Only the command position counts (plus the command after a wrapper such as
-        # sudo/xargs/env), so arguments like `ssh-keygen -n git` aren't read as git.
-        i = 0
-        while i < len(toks) - 1 and toks[i].rsplit("/", 1)[-1] in COMMAND_WRAPPERS:
-            i += 1
-            while i < len(toks) - 1 and (toks[i].startswith("-") or "=" in toks[i]
-                                         or re.fullmatch(r"\d+(\.\d+)?[smhd]?", toks[i])):
-                i += 1
-        if toks[i].rsplit("/", 1)[-1] == "git":
+        # Every `git` word counts, not only the command position, so wrappers such as
+        # `bash -c "git ..."`, `find -exec git` or `sudo -u x git` are still checked.
+        # Only exception: ssh-keygen, whose `-n git` is a signature namespace.
+        if toks[0].rsplit("/", 1)[-1] in NAMESPACE_ARG_COMMANDS:
+            continue
+        for i, t in enumerate(toks):
+            if t.rsplit("/", 1)[-1] != "git":
+                continue
             j = i + 1
             while j < len(toks) and toks[j].startswith("-"):
                 if toks[j] in ("-c", "--config-env") or toks[j].startswith(("-c", "--config-env=")):
