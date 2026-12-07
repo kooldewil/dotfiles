@@ -83,12 +83,20 @@
       "Read(**/.env.*)",
       "Read(**/secrets/**)",
       "Edit(**/.env)",
-      "Edit(**/.env.*)",
-      "Bash(git push:*)"
+      "Edit(**/.env.*)"
     ]
   },
   "hooks": {
     "PreToolUse": [
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'python3 \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}\"/hooks/git-push-guard.py'"
+          }
+        ]
+      },
       {
         "matcher": "^Bash$",
         "hooks": [

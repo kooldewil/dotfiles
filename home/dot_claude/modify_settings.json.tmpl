@@ -74,6 +74,8 @@ merged=$(printf '%s' "$existing" | jq --argjson m "$managed" --argjson retired "
   | dm($m; $live)
   | .enabledPlugins = (($m.enabledPlugins // {}) + ($live.enabledPlugins // {}))
   | .permissions.allow -= $retired
+  # 2026-12-07: blanket push deny replaced by hooks/git-push-guard.py (allows ~/HomeRepo only)
+  | .permissions.deny = ((.permissions.deny // []) - ["Bash(git push:*)"])
   | .extraKnownMarketplaces = ((.extraKnownMarketplaces // {}) | with_entries(select(.key as $k | $retired_mkts | index($k) | not)))
   | .hooks = ((.hooks // {}) | with_entries(.value |= (
       map(.hooks |= map(select((.command // "") as $c | $retired_hooks | any(. as $r | $c | contains($r)) | not)))
