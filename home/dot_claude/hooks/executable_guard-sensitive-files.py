@@ -30,6 +30,7 @@ Why this matters:
   - Even if Claude is "convinced" to read secrets, this blocks it
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -116,8 +117,9 @@ SENSITIVE_PATH_PATTERNS = [
     'privatekey',
     '/secrets/', # Secrets directories
 ]
-# .env.anything is matched on the file name in is_sensitive_file, not anywhere in the
-# path: a path pattern also caught files like brew.env.tmpl (2026-12-07).
+# .env files are matched per path component in is_sensitive_file, not as a substring of
+# the whole path: the substring also caught files like brew.env.tmpl (2026-12-07).
+ENV_NAME = re.compile(r'(^|[._-])env\.(local|prod|production|staging|stage|dev|development|test)\b', re.I)
 
 # =============================================================================
 # HOOK LOGIC
@@ -136,10 +138,17 @@ def is_sensitive_file(file_path: str) -> tuple[bool, str]:
     file_lower = file_path.lower()
     
     # Check exact filename match
-    if file_name in SENSITIVE_FILENAMES:
+    name_lower = file_name.lower()
+    if file_name in SENSITIVE_FILENAMES or name_lower in {n.lower() for n in SENSITIVE_FILENAMES}:
         return True, f"'{file_name}' is a known sensitive file"
-    if file_name.startswith('.env.'):
-        return True, f"'{file_name}' is an environment file"
+    # .env / .env.<anything> as the file or any directory in the path, any case.
+    for part in path.parts:
+        p = part.lower()
+        if p == '.env' or p.startswith('.env.'):
+            return True, f"'{part}' is an environment file or directory"
+    # app.env.production, prod-env.local and the like; brew.env.tmpl stays allowed.
+    if ENV_NAME.search(file_name):
+        return True, f"'{file_name}' looks like an environment file"
     
     # Check extension
     if path.suffix.lower() in SENSITIVE_EXTENSIONS:
