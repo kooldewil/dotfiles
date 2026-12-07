@@ -184,6 +184,19 @@
 	gpgsign = true
 {{- end }}
 
+
+# Runs ~/.config/lefthook/lefthook-personal.yml (secret scan, commit-message policy) in
+# every repo, before the repo's own hooks (git 2.54+; older git ignores these). Git
+# appends the hook's arguments to the command. Values are quoted because git reads an
+# unquoted ; as a comment. A repo that tracks a lefthook-local config is refused, since
+# lefthook would merge it into this run and let a cloned repo run its own code.
+# Without lefthook installed the hooks warn and let the commit through.
+{{- range $event := list "pre-commit" "commit-msg" "pre-push" }}
+[hook "personal-{{ $event }}"]
+	event = {{ $event }}
+	command = "test -z \"$(git ls-files '*lefthook-local.*')\" || { echo 'This repo tracks a lefthook-local config. Refusing. To trust it: git config hook.personal-{{ $event }}.enabled false' >&2; exit 1; }; command -v lefthook >/dev/null 2>&1 || { echo 'lefthook not installed: personal git hooks skipped' >&2; exit 0; }; LEFTHOOK_CONFIG=\"$HOME/.config/lefthook/lefthook-personal.yml\" lefthook run {{ $event }} --tag personal --force"
+{{- end }}
+
 {{- if lookPath "delta" }}
 [delta]
 	navigate = true

@@ -59,8 +59,9 @@ SEPARATORS = re.compile(r"&&|\|\||[;|&\n\r(){}`]|\$\(")
 GIT_OPTS_WITH_ARG = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path", "--config-env"}
 # Commands that take `git` as a plain name argument, and the flag before it: only that
 # exact `<flag> git` pair is skipped; every other `git` word is still checked.
-# ssh-keygen -n git (signature namespace), security -a git (Keychain account).
-NAMESPACE_ARG_COMMANDS = {"ssh-keygen": "-n", "security": "-a"}
+# ssh-keygen -n git (signature namespace), security -a git (Keychain account),
+# gitleaks git (its scan-a-repo subcommand).
+NAMESPACE_ARG_COMMANDS = {"ssh-keygen": "-n", "security": "-a", "gitleaks": "gitleaks"}
 
 
 def normalized(cmd):

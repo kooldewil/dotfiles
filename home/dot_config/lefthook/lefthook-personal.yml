@@ -1,0 +1,53 @@
+# Personal git policy for every repo on every machine, for me and agents alike
+# (adapted from Drewtopia/dotfiles, 2026-12-07).
+# The global git config's hook.personal-* entries run it through LEFTHOOK_CONFIG, before
+# the repo's own hooks (git 2.54+). They pass --tag personal so a repo's lefthook-local
+# jobs stay out of the run, and --force because lefthook skips a job when no files
+# changed (an empty commit). `--no-verify` skips everything here; the Claude push guard
+# doesn't allow it on pushes.
+# Deliberately no protected-branch rule: HomeRepo, dotfiles and General commit to main.
+
+# This file runs in repos that don't use lefthook, so it must not install hooks there.
+no_auto_install: true
+
+commit-msg:
+  commands:
+    # Conventional Commits + no AI attribution (~/.config/commit-check/cchk.toml),
+    # unless the repo has its own commit-check config, which then wins.
+    personal-message:
+      tags: [personal]
+      run: |
+        cfg="--config $HOME/.config/commit-check/cchk.toml"
+        for f in cchk.toml commit-check.toml .github/cchk.toml .github/commit-check.toml; do
+          [ -f "$f" ] && cfg=""
+        done
+        commit-check --message --no-banner $cfg {1}
+
+pre-commit:
+  commands:
+    # --redact keeps any secret it finds out of the terminal and agent transcripts.
+    personal-secrets:
+      tags: [personal]
+      skip: [merge, rebase]
+      run: gitleaks git --staged --redact --no-banner --log-level warn .
+
+pre-push:
+  commands:
+    # Re-checks every pushed commit that no remote has yet, because a commit made with
+    # --no-verify was never checked. git's pre-push stdin names the refs being pushed;
+    # an all-zero sha is a branch deletion.
+    personal-pushed:
+      tags: [personal]
+      use_stdin: true
+      run: |
+        cfg="--config $HOME/.config/commit-check/cchk.toml"
+        for f in cchk.toml commit-check.toml .github/cchk.toml .github/commit-check.toml; do
+          [ -f "$f" ] && cfg=""
+        done
+        while read -r _ sha _ _; do
+          case "$sha" in *[!0]*) ;; *) continue ;; esac
+          for c in $(git rev-list "$sha" --not --remotes); do
+            commit-check --message --no-banner $cfg --rev "$c" || exit 1
+          done
+          gitleaks git --log-opts="$sha --not --remotes" --redact --no-banner --log-level warn . || exit 1
+        done

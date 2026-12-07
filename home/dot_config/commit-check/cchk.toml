@@ -1,5 +1,6 @@
-# Global commit-check policy, passed via --config by ~/.claude/hooks/git-commit-check.sh
-# when a repo has no cchk.toml of its own. Checks Claude's commits only.
+# Global commit-check policy for every commit in every repo, passed via --config by
+# ~/.config/lefthook/lefthook-personal.yml (and ~/.claude/hooks/git-commit-check.sh)
+# when a repo has no cchk.toml of its own.
 [commit]
 conventional_commits = true
 allow_commit_types = ["feat", "fix", "docs", "style", "refactor", "test", "chore", "perf", "build", "ci", "revert"]
