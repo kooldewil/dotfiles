@@ -173,7 +173,13 @@
 [gpg]
 	format = ssh
 [user]
+{{- if and (eq .chezmoi.os "darwin") (eq (output "scutil" "--get" "LocalHostName" | trim | lower) "shauns-m4-mac-mini") }}
+	# Mac mini: signing-only key on disk (can't log in or push), so commits by
+	# unattended agents don't need Touch ID. Added to GitHub as a Signing Key (2026-12-07).
+	signingkey = ~/.ssh/id_ed25519_signing
+{{- else }}
 	signingkey = ~/.ssh/id_ed25519.pub
+{{- end }}
 [commit]
 	gpgsign = true
 {{- end }}
