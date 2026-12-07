@@ -30,13 +30,39 @@ ALLOWED = {
 }
 
 TRIGGER = re.compile(r"\bgit\b[\s\S]*\bpush\b|send-pack|receive-pack|http-push", re.I)
+# Shell expansion next to "push" could assemble "git" at run time: treat as a push.
+EXPANSION_PUSH = re.compile(r"[$`][\s\S]*\bpush\b|\bpush\b[\s\S]*[$`]", re.I)
 PATH = r"[~./A-Za-z0-9_-][A-Za-z0-9._/~-]*"
 NAME = r"[A-Za-z0-9][A-Za-z0-9._/-]*"
+SP = r"[ \t]"  # never \s: a newline is a command separator
 STRICT = re.compile(
-    rf"\s*(?:cd\s+(?P<cd>{PATH})\s*&&\s*)?"
-    rf"git(?:\s+-C\s+(?P<C>{PATH}))?\s+push(?:\s+-u)?"
-    rf"(?:\s+(?P<remote>{NAME})(?:\s+{NAME})*)?\s*"
+    rf"{SP}*(?:cd{SP}+(?P<cd>{PATH}){SP}*&&{SP}*)?"
+    rf"git(?:{SP}+-C{SP}+(?P<C>{PATH}))?{SP}+push(?:{SP}+-u)?"
+    rf"(?:{SP}+(?P<remote>{NAME})(?:{SP}+{NAME})*)?{SP}*"
 )
+# Repo config that can change where or how a push goes, beyond the URL check.
+RISKY_CONFIG = r"^(core\.sshcommand|remote\.origin\.(receivepack|uploadpack|proxy|vcs)|include\.|includeif\.)"
+
+
+def normalized(cmd):
+    """Drop quotes and backslashes so g'i't p\\ush still reads as git push."""
+    return re.sub(r"['\"\\]", "", cmd)
+
+
+def alias_pushes(cmd, cwd):
+    """True if any `git <word>` in cmd runs an alias that could push or run a shell."""
+    toks = normalized(cmd).split()
+    for i, t in enumerate(toks):
+        if t.rsplit("/", 1)[-1] != "git":
+            continue
+        j = i + 1
+        while j < len(toks) and toks[j].startswith("-"):
+            j += 2 if toks[j] in ("-C", "-c") else 1
+        if j < len(toks) and re.fullmatch(r"[A-Za-z0-9._-]+", toks[j]):
+            val = git("-C", cwd, "config", "--get", f"alias.{toks[j]}")
+            if val and (val.startswith("!") or re.search(r"push|send-pack|http-push", val)):
+                return True
+    return False
 HELP = ("Allowed form: `[cd <repo> &&] git [-C <repo>] push [-u] [origin [<branch>]]` "
         "for " + ", ".join(ALLOWED) + ". If the command only mentions a push (e.g. a commit "
         "message), write the text to a file and use `git commit -F <file>`.")
@@ -65,15 +91,21 @@ def main():
     except Exception:
         return
     cmd = (data.get("tool_input") or {}).get("command") or ""
-    if not TRIGGER.search(cmd):
+    cwd = data.get("cwd") or os.getcwd()
+    if alias_pushes(cmd, cwd):
+        deny("git push blocked: the command runs a git alias that can push or run a shell.")
+    flat = normalized(cmd)
+    if not (TRIGGER.search(flat) or EXPANSION_PUSH.search(cmd)):
         return
+    if "\n" in cmd or "\r" in cmd:
+        deny("git push blocked: a push command must be a single line.")
     m = STRICT.fullmatch(cmd)
     if not m:
         deny("git push blocked: the command isn't a plain push in the allowed form.")
     if m.group("remote") and m.group("remote") != "origin":
         deny("git push blocked: only the `origin` remote may be pushed to.")
 
-    d = data.get("cwd") or os.getcwd()
+    d = cwd
     for p in (m.group("cd"), m.group("C")):
         if p:
             d = os.path.join(d, os.path.expanduser(p))
@@ -84,9 +116,12 @@ def main():
         deny(f"git push blocked: {top or d} is not an allowed repo.")
     if (git("-C", top, "remote") or "").split() != ["origin"]:
         deny(f"git push blocked: {top} must have exactly one remote, `origin`.")
-    url = git("-C", top, "remote", "get-url", "--push", "origin")
-    if url != pinned[top]:
-        deny(f"git push blocked: origin's push URL is {url}, expected {pinned[top]}.")
+    urls = (git("-C", top, "remote", "get-url", "--push", "--all", "origin") or "").splitlines()
+    if urls != [pinned[top]]:
+        deny(f"git push blocked: origin's push URLs are {urls}, expected only {pinned[top]}.")
+    risky = git("-C", top, "config", "--get-regexp", RISKY_CONFIG)
+    if risky:
+        deny(f"git push blocked: {top} has config that can redirect a push: {risky.split()[0]}.")
 
 
 if __name__ == "__main__":
