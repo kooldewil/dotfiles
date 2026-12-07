@@ -28,6 +28,10 @@ ALLOWED = {
     "~/HomeRepo": "git@github.com:kooldewil/home-repo.git",
     "~/.local/share/chezmoi": "git@github.com:kooldewil/dotfiles.git",
 }
+# Repos whose pushes still need the user's approval after passing every check.
+# chezmoi holds this hook and the Claude settings, and a push reaches the MacBook
+# on its next `chezmoi update`, so a person confirms each one (2026-12-07).
+ASK = {"~/.local/share/chezmoi"}
 
 TRIGGER = re.compile(r"\bgit\b[\s\S]*\bpush\b|send-pack|receive-pack|http-push", re.I)
 # Shell expansion next to "push" could assemble "git" at run time: treat as a push.
@@ -122,6 +126,12 @@ def main():
     risky = git("-C", top, "config", "--get-regexp", RISKY_CONFIG)
     if risky:
         deny(f"git push blocked: {top} has config that can redirect a push: {risky.split()[0]}.")
+    if top in {os.path.realpath(os.path.expanduser(p)) for p in ASK}:
+        print(json.dumps({"hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "ask",
+            "permissionDecisionReason": f"Push to {pinned[top]}: this repo holds the Claude hooks "
+                                        "and settings, so each push needs your approval."}}))
 
 
 if __name__ == "__main__":
