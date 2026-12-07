@@ -47,6 +47,7 @@ README.md
 .config/path-management.sh
 .config/bettertouchtool
 .config/macrowhisper
+.config/homebrew
 .hammerspoon
 Library
 .t3/service.env

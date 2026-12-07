@@ -96,7 +96,6 @@ cask "spacewalker"        # Space companion
 cask "background-music"   # Per-app audio control
 
 # Mac App Store Apps
-mas "Keka",                    id: 470158793
 mas "World Clock",             id: 956377119
 mas "CotEditor",               id: 1024640650
 mas "Bear",                    id: 1091189122

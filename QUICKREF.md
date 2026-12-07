@@ -97,6 +97,13 @@ chezmoi apply   # any Mac: run_onchange_after_20-brew-bundle installs what's mis
 `chezmoi apply` (and `chezmoi update` on the other Mac) runs `brew bundle --no-upgrade`
 whenever the Brewfile changes: it installs missing entries, never upgrades or removes.
 
+Third-party tap entries need Homebrew tap trust. Trust only the entry, then save it to
+the dotfiles so the other Mac trusts it too:
+```bash
+brew trust --formula <user>/<tap>/<formula>   # or --cask
+chezmoi re-add ~/.config/homebrew/trust.json
+```
+
 ### Clean up unused packages
 ```bash
 brew bundle cleanup --file=~/.local/share/chezmoi/Brewfile

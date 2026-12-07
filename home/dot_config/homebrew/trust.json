@@ -1,0 +1,8 @@
+{
+  "trustedformulae": [
+    "ognistik/formulae/macrowhisper"
+  ],
+  "trustedcasks": [
+    "mfkrause/tap/consul"
+  ]
+}
