@@ -111,7 +111,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash -c 'python \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}\"/hooks/guard-sensitive-files.py'"
+            "command": "bash -c 'python3 \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}\"/hooks/guard-sensitive-files.py'"
           }
         ]
       }

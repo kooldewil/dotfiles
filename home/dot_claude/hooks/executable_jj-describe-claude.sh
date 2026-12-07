@@ -5,7 +5,9 @@
 set -uo pipefail
 test -d .jj || exit 0
 
-file=$(echo "$CLAUDE_TOOL_INPUT" | jq -r '.file_path // empty' | xargs basename 2>/dev/null)
+# Claude Code passes the tool call as JSON on stdin (there is no CLAUDE_TOOL_INPUT).
+file=$(jq -r '.tool_input.file_path // empty' 2>/dev/null)
+file=${file##*/}
 [ -z "$file" ] && exit 0
 
 desc=$(jj log -r @ --no-graph -T 'description' 2>/dev/null)

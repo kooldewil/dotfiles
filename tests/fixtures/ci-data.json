@@ -1,0 +1,27 @@
+{
+  "ephemeral": false,
+  "name": "CI",
+  "email": "ci@example.com",
+  "work": false,
+  "is_wsl": false,
+  "is_macbook": false,
+  "dev_computer": true,
+  "personal": true,
+  "opVault": "",
+  "hostname": "ci",
+  "osid": "linux",
+  "github": { "username": "kooldewil" },
+  "directories": {
+    "claude_dir": "/tmp/ci-home/.claude",
+    "dev_root": "/tmp/ci-home/dev",
+    "mise_dir": "/tmp/ci-home/.local/share/mise",
+    "pnpm_home": "/tmp/ci-home/.local/share/pnpm",
+    "repos_dir": "/tmp/ci-home/repos",
+    "tools_root": "/tmp/ci-home",
+    "user_bin_dir": "/tmp/ci-home/bin",
+    "xdg_cache_dir": "/tmp/ci-home/.cache",
+    "xdg_config_dir": "/tmp/ci-home/.config",
+    "xdg_data_dir": "/tmp/ci-home/.local/share",
+    "xdg_state_dir": "/tmp/ci-home/.local/state"
+  }
+}

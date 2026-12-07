@@ -1,0 +1,14 @@
+# Repo tooling for the dotfiles tests (not deployed: .chezmoiroot is home/).
+# CI runs exactly this: `mise run check` (.github/workflows/checks.yml).
+[tools]
+chezmoi = "latest"
+jq = "latest"
+"aqua:astral-sh/uv" = "latest"
+"aqua:evilmartians/lefthook" = "latest"
+"aqua:gitleaks/gitleaks" = "latest"
+"aqua:jj-vcs/jj" = "latest"
+"pipx:commit-check" = "latest"
+
+[tasks.check]
+description = "Run every test suite in tests/"
+run = "bash tests/run-all.sh"

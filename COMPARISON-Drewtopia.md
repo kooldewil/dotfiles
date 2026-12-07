@@ -94,7 +94,7 @@ Arc, Orion, Zen, Firefox Developer Edition, iTerm2, WezTerm, Hazel, Home Assista
 | GitHub access on the always-on Mac | Per-repo deploy keys, read-only token, push guard | Main key via 1Password agent |
 | Claude settings merge | Managed wins (except plugins) | Live wins, with some keys forced |
 | Agent config sharing | HomeRepo skills + claude-memory repo | `Drewtopia/hub` symlinked into Claude and Codex |
-| Hook testing | None | Tests per hook, run in CI |
+| Hook testing | Python/bash suites, CI on Ubuntu | Tests per hook (Node), CI on Ubuntu + macOS |
 | Chezmoi scripts | 12 | ~40 (common, darwin, linux, windows) |
 | Leaderkey / launcher | Leader Key removed; Raycast + rcmd | No Leader Key; Raycast Companion only |
 
@@ -102,6 +102,6 @@ Arc, Orion, Zen, Firefox Developer Edition, iTerm2, WezTerm, Hazel, Home Assista
 
 1. ~~**A dedicated SSH signing key**~~ — done 2026-12-07 on the Mac mini (`~/.ssh/id_ed25519_signing`, GitHub Signing Key); other machines still sign with the main key.
 2. ~~**lefthook global git hooks**~~ — done 2026-12-07 (gitleaks + commit-check on every commit and push; no protected-branch rule); the Claude-only `git-commit-check.sh` was retired.
-3. **Tests and CI for your hooks** — Drew tests every hook; yours have untested bugs (`jj-describe-claude.sh` reads an env var Claude doesn't set, `guard-sensitive-files` calls `python` not `python3`).
+3. ~~**Tests and CI for your hooks**~~ — done 2026-12-07: `tests/` (push guard, hook scripts, lefthook end to end, template rendering, settings merge), `mise run check`, GitHub Actions on Ubuntu. Fixed the bugs they found (jj-describe-claude env var, `python` → `python3`, memory sync commit message and new files).
 4. **Apply packages from chezmoi** (mise bootstrap or a `run_onchange` `brew bundle`) — your Brewfile only runs at install, so new apps on one Mac never reach the other.
 5. **fnox for shell secrets** — generalises the Dev-vault service account you set up today to `GITHUB_TOKEN`, API keys and an agent profile, with a cache so nothing prompts.
